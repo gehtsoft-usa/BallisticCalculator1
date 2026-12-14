@@ -53,6 +53,9 @@ changed and how to migrate.
 
 Please refer to [online version of the documentation](http://docs.gehtsoftusa.com/BallisticCalculator1/)
 
+To see how the library calculates a trajectory, watch [How Ballistic Calculator 2 Works](https://www.youtube.com/playlist?list=PLT6PFXXzutKY),
+a playlist of four videos on YouTube.
+
 You can get the latest official release from [nuget.org](https://www.nuget.org/packages/BallisticCalculator)
 
 If you want to use the latest development version of the package, use [Gehtsoft public nuget channel](https://www.myget.org/F/gehtsoft-public/api/v3/index.json)
@@ -90,6 +93,9 @@ The library is available in
 * Go: https://github.com/gehtsoft-usa/go_ballisticcalc
 
 * Java: https://github.com/nikolaygekht/ballistic.calculator.java
+
+* Rust: https://github.com/nikolaygekht/BallisticCalculator.Rust — the Rust version can also be used from JavaScript
+  through WebAssembly (WASM) and from C through its FFI library.
 
 For those who are looking for a JavaScript version, I highly recommend [Yet Another Ballistic Calculator](https://ptosis.ch/ebalka/ebalka.html) and [Ballistic Tools repo](https://github.com/geladen-ch/ballistic-tools) projects of our friend [Alexandre Trofimov](https://github.com/geladen-ch).
 

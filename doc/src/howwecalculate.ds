@@ -15,6 +15,9 @@
     * [link=howwecalculate.corrections]The empirical corrections[/link]
     * [link=howwecalculate.integration]Integration modes[/link]
 
+    How the library calculates a trajectory is also explained on video: [eurl=https://www.youtube.com/playlist?list=PLT6PFXXzutKY]How Ballistic Calculator 2 Works[/eurl],
+    a playlist of four videos on YouTube.
+
     Mathematical symbols are set as inline math; code identifiers, literal values and units stay in
     `code` style.
 @end

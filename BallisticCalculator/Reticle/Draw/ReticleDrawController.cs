@@ -116,9 +116,18 @@ namespace BallisticCalculator.Reticle.Draw
 
         private static IEnumerable<ReticleElement> CalculateBdc(ReticleDefinition reticle, IEnumerable<TrajectoryPoint> trajectory, Measurement<DistanceUnit> zero, bool closeBdc, DistanceUnit distanceUnits, string color)
         {
+            // the rounded ranges at which the trajectory crosses each BDC point, in trajectory order
+            var crossings = new List<double>[reticle.BulletDropCompensator.Count];
+            for (int i = 0; i < crossings.Length; i++)
+                crossings[i] = new List<double>();
+
             TrajectoryPoint previousPoint = null;
             foreach (var point in trajectory)
             {
+                // the muzzle point has no angular drop (it is reported as 0 for a zero distance),
+                // so pairing it with the next point fakes a crossing of every point below the centre
+                if (point.Distance.Value <= 0)
+                    continue;
                 if (!closeBdc && point.Distance < zero)
                 {
                     previousPoint = point;
@@ -127,23 +136,42 @@ namespace BallisticCalculator.Reticle.Draw
                 if (closeBdc && point.Distance >= zero)
                     break;
                 if (previousPoint == null)
-                    continue;
-
-                foreach (var bdcPoint in reticle.BulletDropCompensator.Where(bdcPoint => BdcPointReached(previousPoint, point, bdcPoint)))
                 {
-                    var x = bdcPoint.Position.X + bdcPoint.TextOffset;
-                    var y = bdcPoint.Position.Y - bdcPoint.TextHeight / 2;
+                    // the first point only seeds the crossing test; without this a near BDC
+                    // (which never takes the skip branch above) would never get a previous point
+                    previousPoint = point;
+                    continue;
+                }
 
-                    yield return new ReticleText()
-                    {
-                        Position = new ReticlePosition() { X = x, Y = y },
-                        TextHeight = bdcPoint.TextHeight,
-                        Text = Math.Round(point.Distance.In(distanceUnits)).ToString(),
-                        Color = color,
-                    };
-
+                for (int i = 0; i < reticle.BulletDropCompensator.Count; i++)
+                {
+                    if (!BdcPointReached(previousPoint, point, reticle.BulletDropCompensator[i]))
+                        continue;
+                    var distance = Math.Round(point.Distance.In(distanceUnits));
+                    if (!crossings[i].Contains(distance))
+                        crossings[i].Add(distance);
                 }
                 previousPoint = point;
+            }
+
+            // a point the trajectory crosses more than once (e.g. an upper dot in a near BDC, passed
+            // once on the way up and once on the way down) gets one label with all ranges: "60/170"
+            for (int i = 0; i < reticle.BulletDropCompensator.Count; i++)
+            {
+                if (crossings[i].Count == 0)
+                    continue;
+
+                var bdcPoint = reticle.BulletDropCompensator[i];
+                var x = bdcPoint.Position.X + bdcPoint.TextOffset;
+                var y = bdcPoint.Position.Y - bdcPoint.TextHeight / 2;
+
+                yield return new ReticleText()
+                {
+                    Position = new ReticlePosition() { X = x, Y = y },
+                    TextHeight = bdcPoint.TextHeight,
+                    Text = string.Join("/", crossings[i]),
+                    Color = color,
+                };
             }
         }
 
@@ -157,6 +185,7 @@ namespace BallisticCalculator.Reticle.Draw
         /// <para>BDC on the specified canvas</para>
         /// <para>Call this method after drawing the reticle</para>
         /// <para>NOTE: BDC puts the distance at the next trajectory point after the trajectory crossed the BDC level. So, for acceptable precision, the trajectory step must be equal or less than 25 yards.</para>
+        /// <para>When the trajectory crosses the same BDC level more than once (for example, a point above the centre in a near BDC with a long zero, passed once while the bullet climbs and once while it falls), the point gets one label with all the distances separated by a slash, in the trajectory order, e.g. 60/170.</para>
         /// </summary>
         /// <param name="trajectory">The trajectory to get the BDC parameters</param>
         /// <param name="zero">The Zero distance</param>

@@ -38,11 +38,15 @@
 
     The source code of the library is available in git: [eurl=https://github.com/gehtsoft-usa/BallisticCalculator1]https://github.com/gehtsoft-usa/BallisticCalculator1[/eurl]
 
+    To see how the library calculates a trajectory, watch [eurl=https://www.youtube.com/playlist?list=PLT6PFXXzutKY]How Ballistic Calculator 2 Works[/eurl], a playlist of four videos on YouTube. The same mathematics is written out in [link=howwecalculate]How We Calculate[/link].
+
     Please feel free to report defects in [eurl=https://github.com/gehtsoft-usa/BallisticCalculator1/issues]Git Issues[/eurl].
 
     The library is also available in Go: [eurl=https://github.com/gehtsoft-usa/go_ballisticcalc]https://github.com/gehtsoft-usa/go_ballisticcalc[/eurl]
 
     and in Java: [eurl=https://github.com/nikolaygekht/ballistic.calculator.java]https://github.com/nikolaygekht/ballistic.calculator.java[/eurl]
+
+    and in Rust: [eurl=https://github.com/nikolaygekht/BallisticCalculator.Rust]https://github.com/nikolaygekht/BallisticCalculator.Rust[/eurl]. The Rust version can also be used from JavaScript through WebAssembly (WASM) and from C through its FFI library.
 
     For those who are looking for a JavaScript version, I highly recommend [eurl=https://ptosis.ch/ebalka/ebalka.html]Yet Another Ballistic Calculator[/eurl] project of our friend Alexandre Trofimov.
 

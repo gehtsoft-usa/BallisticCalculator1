@@ -29,5 +29,9 @@
     <bdc position-x="0mrad" position-y="-2mrad" text-offset="0.9mrad" text-height="0.3mrad" />
     <bdc position-x="0mrad" position-y="-3mrad" text-offset="0.9mrad" text-height="0.3mrad" />
     <bdc position-x="0mrad" position-y="-4mrad" text-offset="0.9mrad" text-height="0.3mrad" />
+    <bdc position-x="0mrad" position-y="1mrad" text-offset="0.9mrad" text-height="0.3mrad" />
+    <bdc position-x="0mrad" position-y="2mrad" text-offset="0.9mrad" text-height="0.3mrad" />
+    <bdc position-x="0mrad" position-y="3mrad" text-offset="0.9mrad" text-height="0.3mrad" />
+    <bdc position-x="0mrad" position-y="4mrad" text-offset="0.9mrad" text-height="0.3mrad" />
   </bdc>
 </reticle>

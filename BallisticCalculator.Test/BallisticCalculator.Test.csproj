@@ -46,6 +46,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="..\data\reticle\mildot.reticle" LogicalName="BallisticCalculator.Test.resources.mildot.reticle" />
     <EmbeddedResource Include="resources\custom2.txt" />
     <EmbeddedResource Include="resources\custom.txt" />
     <EmbeddedResource Include="resources\drg2.txt" />

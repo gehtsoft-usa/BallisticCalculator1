@@ -41,7 +41,12 @@ namespace BallisticCalculator.Reticle
                 Elements.Add(new ReticleCircle() { Center = new ReticlePosition(0, i, AngularUnit.MRad), Radius = AngularUnit.MRad.New(0.1), LineWidth = AngularUnit.MRad.New(0.01), Fill = true, Color = BLACK});
             }
 
+            // BDC points on every vertical dot, below AND above the centre: with a long zero the
+            // bullet climbs above the line of sight before the zero, so a near-range BDC needs the
+            // upper dots as well. The lower points come first to keep their historical indexes.
             for (int i = -1; i >= -4; i--)
+                BulletDropCompensator.Add(new ReticleBulletDropCompensatorPoint() { Position = new ReticlePosition(0, i, AngularUnit.MRad), TextOffset = AngularUnit.MRad.New(1), TextHeight = AngularUnit.MRad.New(0.3) });
+            for (int i = 1; i <= 4; i++)
                 BulletDropCompensator.Add(new ReticleBulletDropCompensatorPoint() { Position = new ReticlePosition(0, i, AngularUnit.MRad), TextOffset = AngularUnit.MRad.New(1), TextHeight = AngularUnit.MRad.New(0.3) });
         }
     }
