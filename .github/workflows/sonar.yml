@@ -20,7 +20,11 @@ jobs:
     - name: Setup .NET Core
       uses: actions/setup-dotnet@v6
       with:
-        dotnet-version: 8.0.414
+        # 10.x runs dotnet test in the Microsoft.Testing.Platform mode set by global.json;
+        # 8.x provides the net8.0 runtime for the tests
+        dotnet-version: |
+          8.0.x
+          10.0.x
 
     - name: Set up JDK 17
       uses: actions/setup-java@v5
@@ -37,9 +41,9 @@ jobs:
 
     - name: Build and analyze
       run: |
-        dotnet sonarscanner begin /k:"gehtsoft-usa_BallisticCalculator1" /o:"gehtsoft-usa" /d:sonar.login="$SONAR_TOKEN" /d:sonar.host.url="https://sonarcloud.io" /d:sonar.cs.opencover.reportsPaths="./TestResults/**/coverage.opencover.xml" /d:sonar.cs.vstest.reportsPaths="./TestResults/**/*.trx"
+        dotnet sonarscanner begin /k:"gehtsoft-usa_BallisticCalculator1" /o:"gehtsoft-usa" /d:sonar.login="$SONAR_TOKEN" /d:sonar.host.url="https://sonarcloud.io" /d:sonar.cs.opencover.reportsPaths="./TestResults/**/coverage.opencover*.xml" /d:sonar.cs.vstest.reportsPaths="./TestResults/**/*.trx"
         dotnet build BallisticCalculator.sln --configuration $config --no-restore
-        dotnet test BallisticCalculator.sln --no-build --configuration $config --collect "XPlat Code Coverage" --logger trx --results-directory "TestResults" -- DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.Format=opencover
+        dotnet test --solution BallisticCalculator.sln --no-build --configuration $config --results-directory "TestResults" --coverlet --coverlet-output-format opencover --report-xunit-trx
         dotnet sonarscanner end /d:sonar.login="$SONAR_TOKEN"
 
 

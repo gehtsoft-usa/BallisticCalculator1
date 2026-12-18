@@ -64,7 +64,8 @@ Engine dependencies (`BallisticCalculator/BallisticCalculator.csproj`):
 Test stack: **xUnit v3** (`xunit.v3` 4.0.4; test project is an `Exe` — run with `dotnet run --project BallisticCalculator.Test`,
 or `dotnet test --solution BallisticCalculator.sln`: the root `global.json` opts `dotnet test` into the Microsoft.Testing.Platform
 mode, because the legacy VSTest mode refuses MTP 2.x on the .NET 10+ SDK; the positional `dotnet test X.sln` form and VSTest
-`--logger`/`--collect` no longer work — the CI markdown report comes from `--report-xunit-markdown`), **AwesomeAssertions** 9.6.0 (not FluentAssertions), Moq, NReco.Csv.
+`--logger`/`--collect` no longer work — the CI markdown report comes from `--report-xunit-markdown`, Sonar's coverage from
+`coverlet.MTP`: `--coverlet --coverlet-output-format opencover` → `coverage.opencover.<timestamp>.xml`, TRX from `--report-xunit-trx`), **AwesomeAssertions** 9.6.0 (not FluentAssertions), Moq, NReco.Csv.
 Canonical API usage: `BallisticCalculator.Test/Calculator/TrajectoryCalculatorTest.cs` (incl.
 custom `DragTable` and `DrgDragTable.Open`); reference-template loading in `TableLoader.cs`.
 
