@@ -1,10 +1,5 @@
-1) Reticle
-
-Add description
-Add zeroing info:
-  - sight height
-  - distance
-  - ammo
+1) Reticle — DONE 2026-12-17 (1.1.14): ReticleDefinition.Description, SightHeight, ZeroDistance,
+   Ammunition, Rifling — all optional, null when absent.
 
 2) Hit probability
 

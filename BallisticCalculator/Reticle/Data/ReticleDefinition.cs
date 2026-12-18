@@ -1,4 +1,5 @@
 ﻿using BallisticCalculator.Serialization;
+using Gehtsoft.Measurements;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -38,6 +39,48 @@ namespace BallisticCalculator.Reticle.Data
         public ReticlePosition Zero { get; set; }
 
         /// <summary>
+        /// The description of the reticle
+        ///
+        /// The value is optional and is null when it is not set.
+        /// </summary>
+        [BXmlProperty(Name = "description", Optional = true)]
+        public string Description { get; set; }
+
+        /// <summary>
+        /// The sight height the reticle is zeroed with
+        ///
+        /// The value is informational: together with the zero distance, the ammunition and the rifling it
+        /// tells for which setup the reticle (e.g. its bullet drop compensator) is made. The value is optional
+        /// and is null when it is not set.
+        /// </summary>
+        [BXmlProperty(Name = "sight-height", Optional = true)]
+        public Measurement<DistanceUnit>? SightHeight { get; set; }
+
+        /// <summary>
+        /// The distance the reticle is zeroed at
+        ///
+        /// The value is optional and is null when it is not set.
+        /// </summary>
+        [BXmlProperty(Name = "zero-distance", Optional = true)]
+        public Measurement<DistanceUnit>? ZeroDistance { get; set; }
+
+        /// <summary>
+        /// The ammunition the reticle is zeroed with
+        ///
+        /// The value is optional and is null when it is not set.
+        /// </summary>
+        [BXmlProperty(ChildElement = true, Optional = true)]
+        public Ammunition Ammunition { get; set; }
+
+        /// <summary>
+        /// The rifling (twist rate and direction) of the barrel the reticle is zeroed with
+        ///
+        /// The value is optional and is null when it is not set.
+        /// </summary>
+        [BXmlProperty(ChildElement = true, Optional = true)]
+        public Rifling Rifling { get; set; }
+
+        /// <summary>
         /// Collection of reticle elements
         /// </summary>
         [BXmlProperty(Name = "elements", Collection = true)]
@@ -60,8 +103,18 @@ namespace BallisticCalculator.Reticle.Data
             var copy = new ReticleDefinition()
             {
                 Name = this.Name,
-                Size = this.Size.Clone(),
-                Zero = this.Zero.Clone()
+                Size = this.Size?.Clone(),
+                Zero = this.Zero?.Clone(),
+                Description = this.Description,
+                SightHeight = this.SightHeight,
+                ZeroDistance = this.ZeroDistance,
+                Ammunition = this.Ammunition == null ? null : new Ammunition(this.Ammunition.Weight, this.Ammunition.BallisticCoefficient,
+                                                                             this.Ammunition.MuzzleVelocity, this.Ammunition.BulletDiameter,
+                                                                             this.Ammunition.BulletLength)
+                {
+                    CustomTableFileName = this.Ammunition.CustomTableFileName
+                },
+                Rifling = this.Rifling == null ? null : new Rifling(this.Rifling.RiflingStep, this.Rifling.Direction),
             };
 
             for (int i = 0; i < Elements.Count; i++)

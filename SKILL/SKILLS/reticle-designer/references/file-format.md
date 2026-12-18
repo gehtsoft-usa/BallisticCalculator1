@@ -140,6 +140,26 @@ untouched, so any CSS colour syntax an SVG consumer accepts will work — `#ff88
 | `size-y` | measurement | yes | field-of-view height |
 | `zero-x` | measurement | *see below* | origin offset from the **left** edge |
 | `zero-y` | measurement | *see below* | origin offset **downward** from the **top** edge |
+| `description` | string | no | free-text description of the reticle |
+| `sight-height` | distance | no | sight height the reticle is zeroed with (`5.5cm`, `1.5in`) |
+| `zero-distance` | distance | no | distance the reticle is zeroed at (`100m`, `300yd`) |
+
+### Optional zeroing data
+
+Besides `<elements>` and `<bdc>`, the root may carry two optional children that, with `sight-height`
+and `zero-distance`, record the setup the reticle (typically its BDC) is made for. All four are
+informational only — nothing in drawing reads them — and each is `null` in `ReticleDefinition` when
+absent. Write them only when the reticle really is tied to a load, e.g. a BDC reticle made for one
+cartridge.
+
+```xml
+<ammunition bullet-weight="9.8g" ballistic-coefficient="0.187G7" muzzle-velocity="830m/s"
+            bullet-diameter="7.92mm" bullet-length="35.3mm" />
+<rifling rifling-step="240mm" direction="Right" />
+```
+
+`<ammunition>` is the library's `Ammunition` (weight, BC, MV required; diameter and length optional),
+`<rifling>` is `Rifling` (twist as distance per turn, `Left` | `Right`).
 
 `zero-x`/`zero-y` are marked `Optional = true` and `ReticleDefinition`'s own XML documentation says
 the centre is used when they are absent — but no code implements that default, and

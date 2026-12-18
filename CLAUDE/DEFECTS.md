@@ -9,7 +9,7 @@ Open defects found while using the library from its consumers. Fix, add a test, 
 
 ## Fixed
 
-### 1. `MilDotReticle` declares BDC points only below the centre (found 2026-11-04, fixed 2026-12-14, not yet released)
+### 1. `MilDotReticle` declares BDC points only below the centre (found 2026-11-04, fixed 2026-12-14, ships in 1.1.14 — not yet published)
 
 **Issue:** https://github.com/gehtsoft-usa/BallisticCalculator1/issues/50
 

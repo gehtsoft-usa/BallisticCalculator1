@@ -147,6 +147,9 @@ SCHEMA: Dict[str, Dict[str, Tuple[str, bool]]] = {
         "name": ("S", True),
         "size-x": ("M", True), "size-y": ("M", True),
         "zero-x": ("M", False), "zero-y": ("M", False),
+        # optional zeroing data: informational, distances (not angles), so not checked as mil
+        "description": ("S", False),
+        "sight-height": ("S", False), "zero-distance": ("S", False),
     },
     "reticle-line": {
         "start-x": ("M", True), "start-y": ("M", True),
@@ -393,10 +396,17 @@ def load(path: str) -> Tuple[Optional[Reticle], List[Diag]]:
                 data = _check_attrs(el, "bdc", f"<bdc> #{i}", diags)
                 data["_where"] = f"<bdc> #{i}"
                 r.bdc.append(data)
+        elif section.tag in ("ammunition", "rifling"):
+            # optional zeroing data (ammunition and rifling the reticle is zeroed with);
+            # BXml-serialized Ammunition / Rifling, not drawn, so not checked here
+            if section.tag in seen:
+                diags.append(Diag("error", "<reticle>",
+                                  f"more than one <{section.tag}>; only the first is read"))
+            seen.add(section.tag)
         else:
             diags.append(Diag("error", "<reticle>",
                               f"unexpected child <{section.tag}>; expected <elements> and "
-                              f"optionally <bdc>"))
+                              f"optionally <bdc>, <ammunition>, <rifling>"))
 
     if "elements" not in seen:
         diags.append(Diag("error", "<reticle>", "no <elements> section — nothing would be drawn"))

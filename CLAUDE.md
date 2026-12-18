@@ -54,23 +54,24 @@ Engine source, by concern (read the specific dir, not the whole tree):
   `HitProbability` (`Estimate` → Monte-Carlo WEZ over MV/group/range/wind errors + position multipliers).
 
 Engine dependencies (`BallisticCalculator/BallisticCalculator.csproj`):
-- **`Gehtsoft.Measurements` 1.1.18** — strongly-typed units (all physics quantities). See §2.
+- **`Gehtsoft.Measurements` 1.1.19** — strongly-typed units (all physics quantities). See §2.
 - `System.Runtime` 4.3.1.
 - Embedded resource `Resources/Calibers.csv`.
 
-Test stack: **xUnit v3** (`xunit.v3` 3.2.2; test project is an `Exe`), **AwesomeAssertions** 9.5.0 (not FluentAssertions), Moq, NReco.Csv.
+Test stack: **xUnit v3** (`xunit.v3` 4.0.4; test project is an `Exe` — run with `dotnet run --project BallisticCalculator.Test`, `dotnet test` is refused on the .NET 10 SDK), **AwesomeAssertions** 9.6.0 (not FluentAssertions), Moq, NReco.Csv.
 Canonical API usage: `BallisticCalculator.Test/Calculator/TrajectoryCalculatorTest.cs` (incl.
 custom `DragTable` and `DrgDragTable.Open`); reference-template loading in `TableLoader.cs`.
 
 ## The `CLAUDE/` folder
 
 `CLAUDE/` holds **current plans and their working data** — not part of the shipped project.
-- `CLAUDE/PLAN0.md` — active plan (3DOF algorithm review vs the Hornady 4DOF reference set).
-- `CLAUDE/PLAN1.md` — candidate next round (2026-07-22 review): RK2 integrator + loop
-  extraction, transonic analysis, MPBR, BC truing, WEZ; incl. the measured proof that
-  `SightAngle` converges in 2–3 iterations and needs no optimization.
+- `CLAUDE/DEFECTS.md` — known defects (open / fixed, with the release that carries the fix).
 - `CLAUDE/IDEAS.md` — feature backlog.
-- `CLAUDE/hornady/` — data for the current plan (Hornady 4DOF CSVs, `config.csv`, `DATA.md`).
+- `CLAUDE/archive/` — finished plans and their data: `PLAN0.md` (3DOF review vs Hornady 4DOF),
+  `PLAN1.md` (2026-07-22 review; still-open items: transonic analysis, BC truing from drops,
+  spin-drift recalibration, aero-jump inclined-fire cos, BC-by-shape; also the measured proof that
+  `SightAngle` converges in 2–3 iterations), `CORIOLIS.md`, `AERO_JUMP.md`, and `data/` (Hornady
+  4DOF CSVs, `config.csv`, `DATA.md`, reference samples).
 
 ---
 
@@ -78,7 +79,7 @@ custom `DragTable` and `DrgDragTable.Open`); reference-template loading in `Tabl
 
 Everything physical is a `Measurement<TUnit>` (a struct wrapping `double Value` + `TUnit Unit`).
 - **Source** (sibling repo, read when this section isn't enough): `../Gehtsoft.Measurements/`.
-- Compiled + XML docs: `~/.nuget/packages/gehtsoft.measurements/1.1.18/lib/net8.0/` (net8.0 only —
+- Compiled + XML docs: `~/.nuget/packages/gehtsoft.measurements/1.1.19/lib/net8.0/` (net8.0 only —
   the package has no netstandard2.0 asset).
 - The sibling repo also ships a `gehtsoft-measurements` skill (`SKILL/skills/gehtsoft-measurements/`)
   covering the whole public surface; it is **not** installed in this repo. Install it rather than
@@ -344,7 +345,7 @@ concurrent `Calculate`/`CalculateZeroParameters` (don't mutate `Integrator`/step
 ### Coriolis / Eötvös (only if `ShotParameters.Latitude != null`)
 Earth-rotation deflection, applied as **per-output-point closed-form corrections** (not per-step
 integration — TOF/velocity/range are untouched). Matches the field references (Ballistic Explorer +
-Kestrel, which agree to ~0.4%); see `CLAUDE/CORIOLIS.md`. Constants `Ω = 7.2921159e-5 rad/s`,
+Kestrel, which agree to ~0.4%); see `CLAUDE/archive/CORIOLIS.md`. Constants `Ω = 7.2921159e-5 rad/s`,
 `g = 9.80665 m/s²`. `φ = Latitude` (N +, S −), `AZ = BarrelAzimuth` (0° = N, clockwise → E, scalar).
 - **Azimuth is decoupled from the trajectory** (`:261-263`): the bullet is always integrated along
   `x` (`vz = 0`); azimuth/latitude only feed the terms below. This also removed the old
@@ -362,7 +363,7 @@ Kestrel, which agree to ~0.4%); see `CLAUDE/CORIOLIS.md`. Constants `Ω = 7.2921
 
 ### Aerodynamic (crosswind) jump (only if `Rifling + BulletDiameter + BulletLength`, i.e. same gate as spin drift)
 Vertical deflection from a **horizontal crosswind** on a spin-stabilized bullet — Litz *Applied
-Ballistics* Eq 5.4 (`CLAUDE/AERO_JUMP.md`). A **constant angle at all ranges** (imparted at the muzzle),
+Ballistics* Eq 5.4 (`CLAUDE/archive/AERO_JUMP.md`). A **constant angle at all ranges** (imparted at the muzzle),
 folded into `Drop`/`DropFlat` (the vertical mirror of how spin drift folds into `Windage`):
 - `Y[MOA per mph] = 0.01·Sg − 0.0024·L + 0.032`, `Sg` = Miller stability, `L` = bullet length in
   calibers (`BulletLength/BulletDiameter`). Both reuse the spin-drift intermediates — no new inputs.
