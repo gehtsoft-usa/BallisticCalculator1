@@ -219,6 +219,35 @@ namespace BallisticCalculator.Test.Tools
                 abs.Shots[i].Vertical.In(DistanceUnit.Inch).Should().BeApproximately(pct.Shots[i].Vertical.In(DistanceUnit.Inch), 1e-6);
         }
 
+        private static HitProbabilityParameters AbsoluteMv(HitProbabilityParameters p, double fps)
+        {
+            p.MuzzleVelocityDeviationMode = HitProbabilityErrorMode.Absolute;
+            p.MuzzleVelocityDeviation = new Measurement<VelocityUnit>(fps, VelocityUnit.FeetPerSecond);
+            return p;
+        }
+
+        [Fact]
+        public void AbsoluteMuzzleVelocityDeviation_MatchesEquivalentPercent()
+        {
+            var (cal, ammo, atmo, rifle, shot, wind) = Setup();   // 2700 ft/s: 27 ft/s is 1%
+            var pct = HitProbability.Estimate(cal, ammo, atmo, rifle, shot, wind, Params(10, 1, 0, 0, 0));
+            var abs = HitProbability.Estimate(cal, ammo, atmo, rifle, shot, wind, AbsoluteMv(Params(10, 0, 0, 0, 0), 27));
+
+            Sd(pct.Shots.Select(s => s.Vertical.In(DistanceUnit.Inch))).Should().BeGreaterThan(0.5);
+            for (int i = 0; i < pct.Shots.Count; i++)
+            {
+                abs.Shots[i].Vertical.In(DistanceUnit.Inch).Should().BeApproximately(pct.Shots[i].Vertical.In(DistanceUnit.Inch), 1e-6);
+                abs.Shots[i].Horizontal.In(DistanceUnit.Inch).Should().BeApproximately(pct.Shots[i].Horizontal.In(DistanceUnit.Inch), 1e-6);
+            }
+
+            // The unit of the deviation does not have to match the muzzle velocity's.
+            var metric = Params(10, 0, 0, 0, 0);
+            metric.MuzzleVelocityDeviationMode = HitProbabilityErrorMode.Absolute;
+            metric.MuzzleVelocityDeviation = new Measurement<VelocityUnit>(27 * 0.3048, VelocityUnit.MetersPerSecond);
+            var m = HitProbability.Estimate(cal, ammo, atmo, rifle, shot, wind, metric);
+            m.HitProbability.Should().BeApproximately(abs.HitProbability, 1e-9);
+        }
+
         [Fact]
         public void ErrorMode_SwitchSelectsTheValue_NotWhatIsFilled()
         {
@@ -229,12 +258,13 @@ namespace BallisticCalculator.Test.Tools
             var pctFilled = Params(10, 1, 1, 5, 20);
             pctFilled.DistanceError = new Measurement<DistanceUnit>(100, DistanceUnit.Yard);
             pctFilled.WindError = new Measurement<VelocityUnit>(8, VelocityUnit.MilesPerHour);
+            pctFilled.MuzzleVelocityDeviation = new Measurement<VelocityUnit>(100, VelocityUnit.FeetPerSecond);
             var a = HitProbability.Estimate(cal, ammo, atmo, rifle, shot, wind, pctFilled);
             a.Shots.Should().Equal(baseline.Shots);
 
             // Absolute mode with percentages filled in: they are ignored.
-            var absClean = AbsoluteDistance(AbsoluteWind(Params(10, 1, 1, 0, 0), 2), 25);
-            var absFilled = AbsoluteDistance(AbsoluteWind(Params(10, 1, 1, 50, 90), 2), 25);
+            var absClean = AbsoluteMv(AbsoluteDistance(AbsoluteWind(Params(10, 0, 1, 0, 0), 2), 25), 20);
+            var absFilled = AbsoluteMv(AbsoluteDistance(AbsoluteWind(Params(10, 7, 1, 50, 90), 2), 25), 20);
             var b = HitProbability.Estimate(cal, ammo, atmo, rifle, shot, wind, absClean);
             var c = HitProbability.Estimate(cal, ammo, atmo, rifle, shot, wind, absFilled);
             c.Shots.Should().Equal(b.Shots);
@@ -249,13 +279,18 @@ namespace BallisticCalculator.Test.Tools
                 .Should().Throw<ArgumentOutOfRangeException>();
             ((Action)(() => HitProbability.Estimate(cal, ammo, atmo, rifle, shot, wind, AbsoluteDistance(Params(10, 1, 1, 0, 20), -10))))
                 .Should().Throw<ArgumentOutOfRangeException>();
+            ((Action)(() => HitProbability.Estimate(cal, ammo, atmo, rifle, shot, wind, AbsoluteMv(Params(10, 0, 1, 5, 20), -5))))
+                .Should().Throw<ArgumentOutOfRangeException>();
 
             // A negative value in the inactive mode is not looked at.
             ((Action)(() => HitProbability.Estimate(cal, ammo, atmo, rifle, shot, wind, AbsoluteWind(Params(10, 1, 1, 5, -20), 2))))
                 .Should().NotThrow();
+            ((Action)(() => HitProbability.Estimate(cal, ammo, atmo, rifle, shot, wind, AbsoluteMv(Params(10, -1, 1, 5, 20), 20))))
+                .Should().NotThrow();
             var pctWithBadAbsolute = Params(10, 1, 1, 5, 20);
             pctWithBadAbsolute.DistanceError = new Measurement<DistanceUnit>(-10, DistanceUnit.Yard);
             pctWithBadAbsolute.WindError = new Measurement<VelocityUnit>(-2, VelocityUnit.MilesPerHour);
+            pctWithBadAbsolute.MuzzleVelocityDeviation = new Measurement<VelocityUnit>(-20, VelocityUnit.FeetPerSecond);
             ((Action)(() => HitProbability.Estimate(cal, ammo, atmo, rifle, shot, wind, pctWithBadAbsolute)))
                 .Should().NotThrow();
         }

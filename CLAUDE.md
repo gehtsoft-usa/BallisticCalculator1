@@ -52,7 +52,8 @@ Engine source, by concern (read the specific dir, not the whole tree):
   `PointBlankRange` (`Analyze` → MPBR / danger-space corridor from a trajectory; `PointBlankAim` Center/Bottom),
   `RadarDragTableFactory` (`Create` → custom GC `DrgDragTable` from distance/velocity radar pairs),
   `HitProbability` (`Estimate` → Monte-Carlo WEZ over MV/group/range/wind errors + position multipliers;
-  range and wind errors are percent or absolute per `DistanceErrorMode`/`WindErrorMode` — the switch, not
+  MV, range and wind errors are percent or absolute per `MuzzleVelocityDeviationMode`/`DistanceErrorMode`/
+  `WindErrorMode` (one enum `HitProbabilityErrorMode`) — the switch, not
   which value is filled, decides; absolute wind error = a one-sigma crosswind, so it scatters in calm air).
 
 Engine dependencies (`BallisticCalculator/BallisticCalculator.csproj`):

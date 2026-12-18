@@ -32,9 +32,22 @@ namespace BallisticCalculator.Tools
         public Measurement<DistanceUnit> TargetSize { get; set; }
 
         /// <summary>
-        /// The muzzle velocity standard deviation, in percent of the muzzle velocity.
+        /// <para>Selects which muzzle velocity deviation is used: [c]MuzzleVelocityDeviationPercent[/c] or [c]MuzzleVelocityDeviation[/c].</para>
+        /// <para>The default is [c]Percent[/c]. The value of the other mode is ignored, whatever it holds.</para>
+        /// </summary>
+        public HitProbabilityErrorMode MuzzleVelocityDeviationMode { get; set; } = HitProbabilityErrorMode.Percent;
+
+        /// <summary>
+        /// <para>The muzzle velocity standard deviation, in percent of the muzzle velocity.</para>
+        /// <para>Used only when [c]MuzzleVelocityDeviationMode[/c] is [c]Percent[/c].</para>
         /// </summary>
         public double MuzzleVelocityDeviationPercent { get; set; }
+
+        /// <summary>
+        /// <para>The muzzle velocity standard deviation, as an absolute velocity (the SD of a chronograph string).</para>
+        /// <para>Used only when [c]MuzzleVelocityDeviationMode[/c] is [c]Absolute[/c].</para>
+        /// </summary>
+        public Measurement<VelocityUnit> MuzzleVelocityDeviation { get; set; } = Measurement<VelocityUnit>.ZERO;
 
         /// <summary>
         /// <para>The shooter's group size (angular), taken directly as the per-axis standard deviation of the aim.</para>
@@ -220,18 +233,22 @@ namespace BallisticCalculator.Tools
                 throw new ArgumentOutOfRangeException(nameof(parameters), "The target size must be positive.");
             if (parameters.Shots < 1)
                 throw new ArgumentOutOfRangeException(nameof(parameters), "The number of shots must be at least one.");
+            bool absoluteMv = parameters.MuzzleVelocityDeviationMode == HitProbabilityErrorMode.Absolute;
             bool absoluteDistance = parameters.DistanceErrorMode == HitProbabilityErrorMode.Absolute;
             bool absoluteWind = parameters.WindErrorMode == HitProbabilityErrorMode.Absolute;
             double distanceErrorM = absoluteDistance ? parameters.DistanceError.In(DistanceUnit.Meter) : 0;
             double windError = absoluteWind ? parameters.WindError.Value : 0;
-            if (parameters.MuzzleVelocityDeviationPercent < 0 ||
+            if ((absoluteMv ? parameters.MuzzleVelocityDeviation.Value < 0 : parameters.MuzzleVelocityDeviationPercent < 0) ||
                 (absoluteDistance ? distanceErrorM < 0 : parameters.DistanceErrorPercent < 0) ||
                 (absoluteWind ? windError < 0 : parameters.WindErrorPercent < 0))
                 throw new ArgumentOutOfRangeException(nameof(parameters), "Errors must not be negative.");
             if (parameters.HorizontalPositionMultiplier <= 0 || parameters.VerticalPositionMultiplier <= 0)
                 throw new ArgumentOutOfRangeException(nameof(parameters), "Position multipliers must be positive.");
 
-            double sigMv = parameters.MuzzleVelocityDeviationPercent / 100.0;
+            // Muzzle velocity SD as a fraction of the muzzle velocity (absolute mode converts the velocity).
+            double sigMv = absoluteMv
+                ? parameters.MuzzleVelocityDeviation.In(ammunition.MuzzleVelocity.Unit) / ammunition.MuzzleVelocity.Value
+                : parameters.MuzzleVelocityDeviationPercent / 100.0;
             double range = shot.MaximumDistance.In(DistanceUnit.Meter);
             // Range estimate SD as a fraction of the range (absolute mode converts the distance).
             double sigRange = absoluteDistance ? distanceErrorM / range : parameters.DistanceErrorPercent / 100.0;

@@ -358,7 +358,7 @@ reconstructing them:
 - **`PointBlankRange`** — maximum point-blank range and danger space for a vital-zone size, center or bottom hold.
 - **`RadarDragTableFactory`** — build a custom `GC` drag table from measured distance/velocity (radar) pairs.
 - **`HitProbability`** — Monte-Carlo hit probability / WEZ over MV, group, range- and wind-estimation
-  errors (percent or absolute, per a switch) and shooting position; returns the simulated impacts, hit %, and shots needed for 50/75/90/95/98%.
+  errors (MV, range and wind each percent or absolute, per a switch) and shooting position; returns the simulated impacts, hit %, and shots needed for 50/75/90/95/98%.
 
 ---
 

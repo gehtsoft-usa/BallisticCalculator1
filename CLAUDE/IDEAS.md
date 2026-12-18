@@ -9,6 +9,8 @@ in no-wind situation)
    (HitProbabilityErrorMode.Percent default | Absolute) select DistanceErrorPercent vs DistanceError and
    WindErrorPercent vs WindError; the switch decides, not which value is filled. Absolute wind error is a
    one-sigma full-value crosswind (one extra trajectory run), so it scatters in calm air too.
+   Same switch for MV: MuzzleVelocityDeviationMode selects MuzzleVelocityDeviationPercent vs
+   MuzzleVelocityDeviation (absolute, any velocity unit).
 
 3) Custom turrets, e.g. for PSO-1 where 1-10 means 100-1000m
    — DONE 2026-12-17 (1.1.14): Sight.VerticalScale/HorizontalScale (TurretScale: marks = name + angle,
