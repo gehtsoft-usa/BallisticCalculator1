@@ -157,17 +157,22 @@ new BallisticCoefficient(1.0, DragTableId.GC, BallisticCoefficientValueType.Form
 new Rifle(Sight sight, ZeroingParameters zero, Rifling rifling = null)      // rifling optional
 new Sight(Measurement<DistanceUnit> sightHeight,
           Measurement<AngularUnit> verticalClick, Measurement<AngularUnit> horizontalClick)
-sight.VerticalScale / HorizontalScale = new TurretScale(name, zeroMark, new[] { new TurretMark("3", angle), ... })
+reticle.VerticalScale / HorizontalScale = new TurretScale(name, zeroMark, new[] { new TurretMark("3", angle), ... })
+                                                          // on ReticleDefinition, not Sight; also reticle.VerticalClick/HorizontalClick
 new Rifling(Measurement<DistanceUnit> riflingStep, TwistDirection direction) // step = dist/turn
 new ZeroingParameters(Measurement<DistanceUnit> distance, Ammunition ammunition, Atmosphere atmosphere)
 ```
-- **Custom turret scale** (`Data/TurretScale.cs`, `TurretMark`, `TurretSetting`), optional per axis on `Sight`:
+- **Custom turret scale** (`Data/TurretScale.cs`, `TurretMark`, `TurretSetting`), optional per axis on the
+  **reticle** (`ReticleDefinition.VerticalScale`/`HorizontalScale` — a scale belongs to the scope, not to `Sight`):
   labeled marks (e.g. PSO-1 `1`..`10`) each with an angle from a common origin; `ZeroMark` = the mark the turret
   sits on at zeroing (adjustment = mark angle − zero-mark angle; null ⇒ angles are already relative). Summed with
   the regular clicks: `ToAdjustment(mark, clicks, clickValue)`; inverse `ToSetting(angle, clickValue)` = nearest
   mark + rounded clicks (may be negative) + `Remainder`. No interpolation between marks. The engine never reads
   it — the resulting angle goes into `ShotDropAdjustment`/`ShotWindageAdjustment` as before. XML:
-  `<vertical-scale data-type="turret-scale" name=".." zero-mark="3"><marks><turret-mark name="1" angle="0mrad"/>…`.
+  `<vertical-scale data-type="turret-scale" name=".." zero-mark="3"><marks><turret-mark name="1" angle="0mrad"/>…`
+  inside `<reticle>`. **Click values**: `ReticleDefinition.VerticalClick`/`HorizontalClick` (optional, the scope's
+  standard turrets) take precedence; `Sight.VerticalClick`/`HorizontalClick` are the fallback for shooting without
+  a reticle. The library has no resolver for that — the caller picks, and passes the click to `ToAdjustment`/`ToSetting`.
 - `TwistDirection` (`Data/TwistDirection.cs`): `Left` (drifts left), `Right` (drifts right).
 - `ZeroingParameters.VerticalOffset` (nullable) offsets the zero impact point (+ up);
   `HorizontalOffset` (nullable) offsets it horizontally (+ left, − right — same sign as `Windage`).

@@ -91,6 +91,44 @@ namespace BallisticCalculator.Reticle.Data
         public Rifling Rifling { get; set; }
 
         /// <summary>
+        /// Vertical adjustment per one click of the standard turret of the scope
+        ///
+        /// <para>When the value is set, it is used instead of [clink=BallisticCalculator.Sight.VerticalClick]Sight.VerticalClick[/clink]
+        /// while the reticle is selected; it is also the click value of [c]VerticalScale[/c]. The value is optional
+        /// and is null when it is not set.</para>
+        /// </summary>
+        [BXmlProperty(Name = "vertical-click", Optional = true)]
+        public Measurement<AngularUnit>? VerticalClick { get; set; }
+
+        /// <summary>
+        /// Horizontal adjustment per one click of the standard turret of the scope
+        ///
+        /// <para>When the value is set, it is used instead of [clink=BallisticCalculator.Sight.HorizontalClick]Sight.HorizontalClick[/clink]
+        /// while the reticle is selected; it is also the click value of [c]HorizontalScale[/c]. The value is optional
+        /// and is null when it is not set.</para>
+        /// </summary>
+        [BXmlProperty(Name = "horizontal-click", Optional = true)]
+        public Measurement<AngularUnit>? HorizontalClick { get; set; }
+
+        /// <summary>
+        /// Custom scale of the vertical turret of the scope
+        ///
+        /// <para>The scale works together with the vertical click value: the adjustment is the adjustment of the mark
+        /// plus the clicks. The value is optional and is null when the turret has only regular clicks.</para>
+        /// </summary>
+        [BXmlProperty(Name = "vertical-scale", ChildElement = true, Optional = true)]
+        public TurretScale VerticalScale { get; set; }
+
+        /// <summary>
+        /// Custom scale of the horizontal turret of the scope
+        ///
+        /// <para>The scale works together with the horizontal click value: the adjustment is the adjustment of the
+        /// mark plus the clicks. The value is optional and is null when the turret has only regular clicks.</para>
+        /// </summary>
+        [BXmlProperty(Name = "horizontal-scale", ChildElement = true, Optional = true)]
+        public TurretScale HorizontalScale { get; set; }
+
+        /// <summary>
         /// Collection of reticle elements
         /// </summary>
         [BXmlProperty(Name = "elements", Collection = true)]
@@ -126,6 +164,10 @@ namespace BallisticCalculator.Reticle.Data
                     CustomTableFileName = this.Ammunition.CustomTableFileName
                 },
                 Rifling = this.Rifling == null ? null : new Rifling(this.Rifling.RiflingStep, this.Rifling.Direction),
+                VerticalClick = this.VerticalClick,
+                HorizontalClick = this.HorizontalClick,
+                VerticalScale = this.VerticalScale?.Clone(),
+                HorizontalScale = this.HorizontalScale?.Clone(),
             };
 
             for (int i = 0; i < Elements.Count; i++)

@@ -151,6 +151,8 @@ SCHEMA: Dict[str, Dict[str, Tuple[str, bool]]] = {
         "description": ("S", False),
         "sight-height": ("S", False), "zero-distance": ("S", False),
         "vertical-offset": ("S", False),
+        # optional turret data: click values of the scope's standard turrets (angles)
+        "vertical-click": ("M", False), "horizontal-click": ("M", False),
     },
     "reticle-line": {
         "start-x": ("M", True), "start-y": ("M", True),
@@ -397,9 +399,9 @@ def load(path: str) -> Tuple[Optional[Reticle], List[Diag]]:
                 data = _check_attrs(el, "bdc", f"<bdc> #{i}", diags)
                 data["_where"] = f"<bdc> #{i}"
                 r.bdc.append(data)
-        elif section.tag in ("ammunition", "rifling"):
-            # optional zeroing data (ammunition and rifling the reticle is zeroed with);
-            # BXml-serialized Ammunition / Rifling, not drawn, so not checked here
+        elif section.tag in ("ammunition", "rifling", "vertical-scale", "horizontal-scale"):
+            # optional zeroing data (ammunition and rifling the reticle is zeroed with) and custom
+            # turret scales; BXml-serialized Ammunition / Rifling / TurretScale, not drawn, so not checked here
             if section.tag in seen:
                 diags.append(Diag("error", "<reticle>",
                                   f"more than one <{section.tag}>; only the first is read"))
@@ -407,7 +409,8 @@ def load(path: str) -> Tuple[Optional[Reticle], List[Diag]]:
         else:
             diags.append(Diag("error", "<reticle>",
                               f"unexpected child <{section.tag}>; expected <elements> and "
-                              f"optionally <bdc>, <ammunition>, <rifling>"))
+                              f"optionally <bdc>, <ammunition>, <rifling>, <vertical-scale>, "
+                              f"<horizontal-scale>"))
 
     if "elements" not in seen:
         diags.append(Diag("error", "<reticle>", "no <elements> section — nothing would be drawn"))

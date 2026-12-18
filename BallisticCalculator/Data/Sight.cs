@@ -18,6 +18,9 @@ namespace BallisticCalculator
 
         /// <summary>
         /// Vertical adjustment per one click
+        ///
+        /// <para>The value is used when no reticle is selected or when the selected reticle does not define its own
+        /// click value, see [clink=BallisticCalculator.Reticle.Data.ReticleDefinition.VerticalClick]ReticleDefinition.VerticalClick[/clink].</para>
         /// </summary>
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         [BXmlProperty("vertical-click", Optional = true)]
@@ -25,30 +28,13 @@ namespace BallisticCalculator
 
         /// <summary>
         /// Horizontal adjustment per one click
+        ///
+        /// <para>The value is used when no reticle is selected or when the selected reticle does not define its own
+        /// click value, see [clink=BallisticCalculator.Reticle.Data.ReticleDefinition.HorizontalClick]ReticleDefinition.HorizontalClick[/clink].</para>
         /// </summary>
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         [BXmlProperty("horizontal-click", Optional = true)]
         public Measurement<AngularUnit>? HorizontalClick { get; set; }
-
-        /// <summary>
-        /// Custom scale of the vertical turret
-        ///
-        /// <para>The scale works together with [c]VerticalClick[/c]: the adjustment is the adjustment of the mark
-        /// plus the clicks. The value is optional and is null when the turret has only regular clicks.</para>
-        /// </summary>
-        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-        [BXmlProperty(Name = "vertical-scale", ChildElement = true, Optional = true)]
-        public TurretScale VerticalScale { get; set; }
-
-        /// <summary>
-        /// Custom scale of the horizontal turret
-        ///
-        /// <para>The scale works together with [c]HorizontalClick[/c]: the adjustment is the adjustment of the mark
-        /// plus the clicks. The value is optional and is null when the turret has only regular clicks.</para>
-        /// </summary>
-        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-        [BXmlProperty(Name = "horizontal-scale", ChildElement = true, Optional = true)]
-        public TurretScale HorizontalScale { get; set; }
 
         /// <summary>
         /// Default constructor

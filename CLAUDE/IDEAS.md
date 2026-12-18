@@ -13,8 +13,10 @@ in no-wind situation)
    MuzzleVelocityDeviation (absolute, any velocity unit).
 
 3) Custom turrets, e.g. for PSO-1 where 1-10 means 100-1000m
-   — DONE 2026-12-17 (1.1.14): Sight.VerticalScale/HorizontalScale (TurretScale: marks = name + angle,
-   ZeroMark = mark at zeroing), summed with the regular clicks; no interpolation between marks.
+   — DONE 2026-12-17 (1.1.14): TurretScale (marks = name + angle, ZeroMark = mark at zeroing), summed with
+   the regular clicks; no interpolation between marks. Moved 2026-12-18 from Sight to
+   ReticleDefinition.VerticalScale/HorizontalScale (the scale belongs to the scope), together with
+   ReticleDefinition.VerticalClick/HorizontalClick; Sight keeps its clicks as the no-reticle fallback.
 
 4) For open sight that sighted on 6-o-clock. not in center: we need also v-offset space
    — ALREADY THERE: ZeroingParameters.VerticalOffset (+ up) is used by CalculateZeroParameters;

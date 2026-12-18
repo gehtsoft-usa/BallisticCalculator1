@@ -7,8 +7,9 @@ using Xunit;
 namespace BallisticCalculator.Test.Reticle
 {
     /// <summary>
-    /// Covers the optional description and zeroing data of a reticle: sight height, zero distance,
-    /// ammunition and rifling. Each of them may be absent, and absent must stay null.
+    /// Covers the optional description, zeroing data and turret data of a reticle: sight height, zero distance,
+    /// ammunition, rifling, click values and custom turret scales. Each of them may be absent, and absent must
+    /// stay null.
     /// </summary>
     public class ReticleZeroingDataTest
     {
@@ -32,7 +33,28 @@ namespace BallisticCalculator.Test.Reticle
                                                 DistanceUnit.Millimeter.New(7.92),
                                                 DistanceUnit.Millimeter.New(35.3));
             reticle.Rifling = new Rifling(DistanceUnit.Millimeter.New(240), TwistDirection.Right);
+            reticle.VerticalClick = AngularUnit.MRad.New(0.1);
+            reticle.HorizontalClick = AngularUnit.MRad.New(0.05);
+            reticle.VerticalScale = CreateScale();
+            reticle.HorizontalScale = new TurretScale(null, null, new[] { new TurretMark("L1", AngularUnit.MRad.New(1)) });
             return reticle;
+        }
+
+        // synthetic, uneven angles from the mechanical origin of the turret; zeroed on "3"
+        private static TurretScale CreateScale() => new TurretScale("Range drum", "3", new[]
+        {
+            new TurretMark("1", AngularUnit.MRad.New(0)),
+            new TurretMark("2", AngularUnit.MRad.New(0.9)),
+            new TurretMark("3", AngularUnit.MRad.New(2.0)),
+            new TurretMark("4", AngularUnit.MRad.New(3.4)),
+        });
+
+        private static void ShouldHaveNoTurretData(ReticleDefinition reticle)
+        {
+            reticle.VerticalClick.Should().BeNull();
+            reticle.HorizontalClick.Should().BeNull();
+            reticle.VerticalScale.Should().BeNull();
+            reticle.HorizontalScale.Should().BeNull();
         }
 
         [Fact]
@@ -45,6 +67,7 @@ namespace BallisticCalculator.Test.Reticle
             reticle.VerticalOffset.Should().BeNull();
             reticle.Ammunition.Should().BeNull();
             reticle.Rifling.Should().BeNull();
+            ShouldHaveNoTurretData(reticle);
         }
 
         [Fact]
@@ -59,6 +82,10 @@ namespace BallisticCalculator.Test.Reticle
             xml.GetAttribute("vertical-offset").Should().NotBeEmpty();
             xml["ammunition"].Should().NotBeNull();
             xml["rifling"].Should().NotBeNull();
+            xml.GetAttribute("vertical-click").Should().NotBeEmpty();
+            xml.GetAttribute("horizontal-click").Should().NotBeEmpty();
+            xml["vertical-scale"].Should().NotBeNull();
+            xml["horizontal-scale"].Should().NotBeNull();
 
             var reticle = serializer.Deserialize<ReticleDefinition>(xml);
 
@@ -78,6 +105,15 @@ namespace BallisticCalculator.Test.Reticle
             reticle.Rifling.Should().NotBeNull();
             reticle.Rifling.RiflingStep.Should().Be(DistanceUnit.Millimeter.New(240));
             reticle.Rifling.Direction.Should().Be(TwistDirection.Right);
+
+            reticle.VerticalClick.Should().Be(AngularUnit.MRad.New(0.1));
+            reticle.HorizontalClick.Should().Be(AngularUnit.MRad.New(0.05));
+            reticle.VerticalScale.Should().BeEquivalentTo(CreateScale());
+            reticle.HorizontalScale.Name.Should().BeNull();
+            reticle.HorizontalScale.ZeroMark.Should().BeNull();
+            reticle.HorizontalScale.Marks.Should().HaveCount(1);
+            reticle.HorizontalScale.Marks[0].Name.Should().Be("L1");
+            reticle.HorizontalScale.Marks[0].Angle.Should().Be(AngularUnit.MRad.New(1));
         }
 
         [Fact]
@@ -92,6 +128,10 @@ namespace BallisticCalculator.Test.Reticle
             xml.HasAttribute("vertical-offset").Should().BeFalse();
             xml["ammunition"].Should().BeNull();
             xml["rifling"].Should().BeNull();
+            xml.HasAttribute("vertical-click").Should().BeFalse();
+            xml.HasAttribute("horizontal-click").Should().BeFalse();
+            xml["vertical-scale"].Should().BeNull();
+            xml["horizontal-scale"].Should().BeNull();
 
             var reticle = serializer.Deserialize<ReticleDefinition>(xml);
             reticle.Description.Should().BeNull();
@@ -100,6 +140,7 @@ namespace BallisticCalculator.Test.Reticle
             reticle.VerticalOffset.Should().BeNull();
             reticle.Ammunition.Should().BeNull();
             reticle.Rifling.Should().BeNull();
+            ShouldHaveNoTurretData(reticle);
         }
 
         [Fact]
@@ -108,10 +149,17 @@ namespace BallisticCalculator.Test.Reticle
             // the form documented in the reticle-designer skill (references/file-format.md)
             const string text =
                 "<reticle name=\"T\" size-x=\"12mrad\" size-y=\"12mrad\" zero-x=\"6mrad\" zero-y=\"6mrad\" " +
-                "         description=\"d\" sight-height=\"5.5cm\" zero-distance=\"100m\" vertical-offset=\"-2in\">" +
+                "         description=\"d\" sight-height=\"5.5cm\" zero-distance=\"100m\" vertical-offset=\"-2in\"" +
+                "         vertical-click=\"0.1mrad\" horizontal-click=\"0.25moa\">" +
                 "  <ammunition bullet-weight=\"9.8g\" ballistic-coefficient=\"0.187G7\" muzzle-velocity=\"830m/s\" " +
                 "              bullet-diameter=\"7.92mm\" bullet-length=\"35.3mm\" />" +
                 "  <rifling rifling-step=\"240mm\" direction=\"Right\" />" +
+                "  <vertical-scale name=\"PSO\" zero-mark=\"1\">" +
+                "    <marks>" +
+                "      <turret-mark name=\"1\" angle=\"0mrad\" />" +
+                "      <turret-mark name=\"2\" angle=\"1.2mrad\" />" +
+                "    </marks>" +
+                "  </vertical-scale>" +
                 "  <elements />" +
                 "</reticle>";
             var document = new System.Xml.XmlDocument();
@@ -130,6 +178,13 @@ namespace BallisticCalculator.Test.Reticle
             reticle.Ammunition.BulletLength.Should().Be(DistanceUnit.Millimeter.New(35.3));
             reticle.Rifling.RiflingStep.Should().Be(DistanceUnit.Millimeter.New(240));
             reticle.Rifling.Direction.Should().Be(TwistDirection.Right);
+            reticle.VerticalClick.Should().Be(AngularUnit.MRad.New(0.1));
+            reticle.HorizontalClick.Should().Be(AngularUnit.MOA.New(0.25));
+            reticle.VerticalScale.Name.Should().Be("PSO");
+            reticle.VerticalScale.ZeroMark.Should().Be("1");
+            reticle.VerticalScale.Marks.Should().HaveCount(2);
+            reticle.VerticalScale.ToAdjustment("2").Should().Be(AngularUnit.MRad.New(1.2));
+            reticle.HorizontalScale.Should().BeNull();
         }
 
         [Fact]
@@ -138,6 +193,7 @@ namespace BallisticCalculator.Test.Reticle
             var original = CreateReticle();
             original.ZeroDistance = DistanceUnit.Yard.New(300);
             original.Rifling = new Rifling(DistanceUnit.Inch.New(10), TwistDirection.Left);
+            original.VerticalClick = AngularUnit.MOA.New(0.25);
 
             var serializer = new SerializerRoundtrip();
             var reticle = serializer.Deserialize<ReticleDefinition>(serializer.Serialize(original));
@@ -149,6 +205,10 @@ namespace BallisticCalculator.Test.Reticle
             reticle.SightHeight.Should().BeNull();
             reticle.Ammunition.Should().BeNull();
             reticle.VerticalOffset.Should().BeNull();
+            reticle.VerticalClick.Should().Be(AngularUnit.MOA.New(0.25));
+            reticle.HorizontalClick.Should().BeNull();
+            reticle.VerticalScale.Should().BeNull();
+            reticle.HorizontalScale.Should().BeNull();
         }
 
         [Fact]
@@ -169,6 +229,14 @@ namespace BallisticCalculator.Test.Reticle
 
             copy.Rifling.Should().NotBeSameAs(original.Rifling);
             copy.Rifling.Should().BeEquivalentTo(original.Rifling);
+
+            copy.VerticalClick.Should().Be(original.VerticalClick);
+            copy.HorizontalClick.Should().Be(original.HorizontalClick);
+            copy.VerticalScale.Should().NotBeSameAs(original.VerticalScale);
+            copy.VerticalScale.Should().BeEquivalentTo(original.VerticalScale);
+            copy.VerticalScale.Marks[0].Should().NotBeSameAs(original.VerticalScale.Marks[0]);
+            copy.HorizontalScale.Should().NotBeSameAs(original.HorizontalScale);
+            copy.HorizontalScale.Should().BeEquivalentTo(original.HorizontalScale);
         }
 
         [Fact]
@@ -181,6 +249,7 @@ namespace BallisticCalculator.Test.Reticle
             copy.VerticalOffset.Should().BeNull();
             copy.Ammunition.Should().BeNull();
             copy.Rifling.Should().BeNull();
+            ShouldHaveNoTurretData(copy);
         }
 
         [Fact]

@@ -9,11 +9,17 @@ namespace BallisticCalculator
     /// <summary>
     /// A custom turret scale: a list of labeled marks, each with its adjustment angle
     ///
-    /// <para>A custom scale works together with the regular clicks of the sight: the adjustment of a setting is
-    /// the adjustment of the mark plus the number of clicks multiplied by the click value
-    /// ([clink=BallisticCalculator.Sight.VerticalClick]Sight.VerticalClick[/clink] or
-    /// [clink=BallisticCalculator.Sight.HorizontalClick]Sight.HorizontalClick[/clink]). There is no interpolation
-    /// between the marks.</para>
+    /// <para>A scale belongs to the scope and is kept in the reticle definition
+    /// ([clink=BallisticCalculator.Reticle.Data.ReticleDefinition.VerticalScale]ReticleDefinition.VerticalScale[/clink] or
+    /// [clink=BallisticCalculator.Reticle.Data.ReticleDefinition.HorizontalScale]ReticleDefinition.HorizontalScale[/clink]).</para>
+    /// <para>A custom scale works together with the regular clicks: the adjustment of a setting is the adjustment
+    /// of the mark plus the number of clicks multiplied by the click value. The click value is the one of the
+    /// reticle ([clink=BallisticCalculator.Reticle.Data.ReticleDefinition.VerticalClick]ReticleDefinition.VerticalClick[/clink] or
+    /// [clink=BallisticCalculator.Reticle.Data.ReticleDefinition.HorizontalClick]ReticleDefinition.HorizontalClick[/clink]),
+    /// or of the sight ([clink=BallisticCalculator.Sight.VerticalClick]Sight.VerticalClick[/clink] or
+    /// [clink=BallisticCalculator.Sight.HorizontalClick]Sight.HorizontalClick[/clink]) when the reticle does not
+    /// set it. The scale does not pick the click value itself, it is passed to each call. There is no
+    /// interpolation between the marks.</para>
     /// <para>All adjustments are relative to the zeroing setting, i.e. to the mark the turret is set to when the
     /// weapon is zeroed ([clink=BallisticCalculator.TurretScale.ZeroMark]ZeroMark[/clink]). The resulting angle is what
     /// goes into [clink=BallisticCalculator.ShotParameters.ShotDropAdjustment]ShotParameters.ShotDropAdjustment[/clink]

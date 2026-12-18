@@ -192,6 +192,9 @@ Optionally, the root may also record what the reticle is made for: a `descriptio
 zeroing data — `sight-height`, `zero-distance` and `vertical-offset` attributes plus `<ammunition>` and `<rifling>` child
 elements. They are informational (nothing draws them); add them when a BDC reticle is tied to one
 load. Format and example: `references/file-format.md`, "Optional zeroing data".
+The root may also carry the scope's turrets: `vertical-click` / `horizontal-click` attributes and
+`<vertical-scale>` / `<horizontal-scale>` custom turret scales (e.g. a PSO-1 range drum); see
+"Optional turret data" in the same file.
 
 Elements, in one line each — full attribute lists, types and defaults are in
 `references/file-format.md`:

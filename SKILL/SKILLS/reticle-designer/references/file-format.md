@@ -51,6 +51,11 @@ classes and from `BallisticXmlDeserializer` / `BallisticXmlSerializer`.
   <bdc>                              optional, at most one
     <bdc/>                           zero or more
   </bdc>
+  <ammunition/>  <rifling/>          optional zeroing data, at most one each
+  <vertical-scale>                   optional custom turret scales, at most one each
+    <marks><turret-mark/>…</marks>
+  </vertical-scale>
+  <horizontal-scale>…</horizontal-scale>
 </reticle>
 ```
 
@@ -144,6 +149,8 @@ untouched, so any CSS colour syntax an SVG consumer accepts will work — `#ff88
 | `sight-height` | distance | no | sight height the reticle is zeroed with (`5.5cm`, `1.5in`) |
 | `zero-distance` | distance | no | distance the reticle is zeroed at (`100m`, `300yd`) |
 | `vertical-offset` | distance | no | zero impact point relative to the aim point, + up (`10cm` for a 6 o'clock hold) |
+| `vertical-click` | measurement | no | one click of the scope's standard vertical turret (`0.1mrad`, `0.25moa`) |
+| `horizontal-click` | measurement | no | one click of the scope's standard horizontal turret |
 
 ### Optional zeroing data
 
@@ -177,6 +184,32 @@ y from  zero-y - size-y   to  zero-y            (y is up, so zero-y is the TOP e
 ```
 
 A holdover-heavy reticle therefore wants `zero-y` well under half of `size-y`.
+
+### Optional turret data
+
+A reticle file describes the scope, so it may also carry the scope's turrets: `vertical-click` /
+`horizontal-click` (the click value of the standard turrets, an angle) and `<vertical-scale>` /
+`<horizontal-scale>` children for a custom-marked turret (e.g. the PSO-1 range drum, 1..10 for
+100..1000 m). All four are optional, `null` in `ReticleDefinition` when absent, and nothing in drawing
+reads them. When a reticle sets a click value, the application uses it instead of the `Sight`'s; the
+`Sight`'s click values are only for shooting without a reticle.
+
+```xml
+<vertical-scale name="PSO-1" zero-mark="3">
+  <marks>
+    <turret-mark name="1" angle="0mrad" />
+    <turret-mark name="2" angle="1.1mrad" />
+    <turret-mark name="3" angle="2.4mrad" />
+  </marks>
+</vertical-scale>
+```
+
+Each `<turret-mark>` is the label printed on the turret plus its angle, all measured from one common
+origin (as in the manufacturer's table). `zero-mark` names the mark the turret sits on when the weapon
+is zeroed; adjustments are relative to it. Without `zero-mark` the angles are taken as adjustments
+from the zero setting as they are. The regular clicks add to a mark; there is no interpolation
+between marks. The library's `TurretScale.ToAdjustment` / `ToSetting` do the conversion. The
+`data-type="turret-scale"` attribute the library writes on these elements is not needed when reading.
 
 ## Drawing elements
 

@@ -1,14 +1,14 @@
 ﻿using System;
 using System.Text.Json;
 using AwesomeAssertions;
-using BallisticCalculator.Test.Data.Serialization;
 using Gehtsoft.Measurements;
 using Xunit;
 
 namespace BallisticCalculator.Test.Data
 {
     /// <summary>
-    /// Custom turret scales: labeled marks with angles, combined with the regular clicks of the sight.
+    /// Custom turret scales: labeled marks with angles, combined with the regular clicks.
+    /// The scales are kept in the reticle definition, see ReticleZeroingDataTest for their serialization.
     /// The angles are synthetic (not a real PSO-1 table); they only need to be uneven.
     /// </summary>
     public class TurretScaleTest
@@ -161,73 +161,33 @@ namespace BallisticCalculator.Test.Data
             copy.Marks[0].Should().NotBeSameAs(scale.Marks[0]);
         }
 
-        private static Sight CreateSight() => new Sight(DistanceUnit.Centimeter.New(5.5), AngularUnit.MRad.New(0.1), AngularUnit.MRad.New(0.1))
-        {
-            VerticalScale = CreateScale(),
-            HorizontalScale = new TurretScale(null, null, new[] { new TurretMark("L1", AngularUnit.MRad.New(1)) }),
-        };
-
-        [Fact]
-        public void Sight_XmlRoundTrip()
-        {
-            var serializer = new SerializerRoundtrip();
-            var xml = serializer.Serialize(CreateSight());
-            xml["vertical-scale"].Should().NotBeNull();
-            xml["horizontal-scale"].Should().NotBeNull();
-
-            var sight = serializer.Deserialize<Sight>(xml);
-            sight.VerticalScale.Should().BeEquivalentTo(CreateScale());
-            sight.HorizontalScale.Name.Should().BeNull();
-            sight.HorizontalScale.ZeroMark.Should().BeNull();
-            sight.HorizontalScale.Marks.Should().HaveCount(1);
-            sight.HorizontalScale.Marks[0].Name.Should().Be("L1");
-            sight.HorizontalScale.Marks[0].Angle.Should().Be(AngularUnit.MRad.New(1));
-        }
-
-        [Fact]
-        public void Sight_WithoutScales_XmlUnchanged()
-        {
-            var serializer = new SerializerRoundtrip();
-            var xml = serializer.Serialize(new Sight(DistanceUnit.Inch.New(1.5), AngularUnit.MOA.New(0.25), AngularUnit.MOA.New(0.25)));
-            xml["vertical-scale"].Should().BeNull();
-            xml["horizontal-scale"].Should().BeNull();
-
-            var sight = serializer.Deserialize<Sight>(xml);
-            sight.VerticalScale.Should().BeNull();
-            sight.HorizontalScale.Should().BeNull();
-        }
-
         [Fact]
         public void Rifle_JsonRoundTrip()
         {
             // Sight's [JsonConstructor] used to take non-nullable clicks for nullable properties, and
             // System.Text.Json refused to deserialize a Sight, hence a Rifle, at all (1.1.13 and earlier)
-            var rifle = new Rifle(CreateSight(),
+            var rifle = new Rifle(new Sight(DistanceUnit.Centimeter.New(5.5), AngularUnit.MRad.New(0.1), AngularUnit.MRad.New(0.05)),
                                   new ZeroingParameters(DistanceUnit.Meter.New(100), null, null),
                                   new Rifling(DistanceUnit.Millimeter.New(240), TwistDirection.Right));
             var rifle2 = JsonSerializer.Deserialize<Rifle>(JsonSerializer.Serialize(rifle));
             rifle2.Sight.SightHeight.Should().Be(rifle.Sight.SightHeight);
             rifle2.Sight.VerticalClick.Should().Be(rifle.Sight.VerticalClick);
             rifle2.Sight.HorizontalClick.Should().Be(rifle.Sight.HorizontalClick);
-            rifle2.Sight.VerticalScale.Should().BeEquivalentTo(CreateScale());
             rifle2.Zero.Distance.Should().Be(rifle.Zero.Distance);
-
-            var plain = new Sight(DistanceUnit.Inch.New(1.5), AngularUnit.MOA.New(0.25), AngularUnit.MOA.New(0.25));
-            var plain2 = JsonSerializer.Deserialize<Sight>(JsonSerializer.Serialize(plain));
-            plain2.VerticalClick.Should().Be(AngularUnit.MOA.New(0.25));
-            plain2.VerticalScale.Should().BeNull();
         }
 
         [Fact]
         public void Sight_JsonRoundTrip()
         {
-            var json = JsonSerializer.Serialize(CreateSight());
-            var sight = JsonSerializer.Deserialize<Sight>(json);
-            sight.VerticalScale.Should().BeEquivalentTo(CreateScale());
-            sight.HorizontalScale.Marks.Should().HaveCount(1);
+            var plain = new Sight(DistanceUnit.Inch.New(1.5), AngularUnit.MOA.New(0.25), AngularUnit.MOA.New(0.25));
+            var plain2 = JsonSerializer.Deserialize<Sight>(JsonSerializer.Serialize(plain));
+            plain2.SightHeight.Should().Be(DistanceUnit.Inch.New(1.5));
+            plain2.VerticalClick.Should().Be(AngularUnit.MOA.New(0.25));
+            plain2.HorizontalClick.Should().Be(AngularUnit.MOA.New(0.25));
 
-            json = JsonSerializer.Serialize(new Sight(DistanceUnit.Inch.New(1.5), AngularUnit.MOA.New(0.25), AngularUnit.MOA.New(0.25)));
-            json.Should().NotContain("Scale");
+            var noClicks = JsonSerializer.Deserialize<Sight>(JsonSerializer.Serialize(new Sight() { SightHeight = DistanceUnit.Inch.New(1.5) }));
+            noClicks.VerticalClick.Should().BeNull();
+            noClicks.HorizontalClick.Should().BeNull();
         }
     }
 }
