@@ -61,7 +61,10 @@ Engine dependencies (`BallisticCalculator/BallisticCalculator.csproj`):
 - `System.Runtime` 4.3.1.
 - Embedded resource `Resources/Calibers.csv`.
 
-Test stack: **xUnit v3** (`xunit.v3` 4.0.4; test project is an `Exe` — run with `dotnet run --project BallisticCalculator.Test`, `dotnet test` is refused on the .NET 10 SDK), **AwesomeAssertions** 9.6.0 (not FluentAssertions), Moq, NReco.Csv.
+Test stack: **xUnit v3** (`xunit.v3` 4.0.4; test project is an `Exe` — run with `dotnet run --project BallisticCalculator.Test`,
+or `dotnet test --solution BallisticCalculator.sln`: the root `global.json` opts `dotnet test` into the Microsoft.Testing.Platform
+mode, because the legacy VSTest mode refuses MTP 2.x on the .NET 10+ SDK; the positional `dotnet test X.sln` form and VSTest
+`--logger`/`--collect` no longer work — the CI markdown report comes from `--report-xunit-markdown`), **AwesomeAssertions** 9.6.0 (not FluentAssertions), Moq, NReco.Csv.
 Canonical API usage: `BallisticCalculator.Test/Calculator/TrajectoryCalculatorTest.cs` (incl.
 custom `DragTable` and `DrgDragTable.Open`); reference-template loading in `TableLoader.cs`.
 
