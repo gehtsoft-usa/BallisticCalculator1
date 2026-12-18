@@ -189,7 +189,7 @@ The table is what makes the reticle usable; a drawing on its own is not a tool.
 ```
 
 Optionally, the root may also record what the reticle is made for: a `description` attribute and the
-zeroing data — `sight-height` and `zero-distance` attributes plus `<ammunition>` and `<rifling>` child
+zeroing data — `sight-height`, `zero-distance` and `vertical-offset` attributes plus `<ammunition>` and `<rifling>` child
 elements. They are informational (nothing draws them); add them when a BDC reticle is tied to one
 load. Format and example: `references/file-format.md`, "Optional zeroing data".
 

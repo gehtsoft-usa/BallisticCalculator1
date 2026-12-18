@@ -9,6 +9,18 @@ Open defects found while using the library from its consumers. Fix, add a test, 
 
 ## Fixed
 
+### 2. `Sight` (hence `Rifle`) cannot be deserialized from JSON (found and fixed 2026-12-17, ships in 1.1.14)
+
+**Where:** `BallisticCalculator/Data/Sight.cs`, the parameterized constructor was marked `[JsonConstructor]`.
+
+**Symptom:** `JsonSerializer.Deserialize<Sight>` / `<Rifle>` throws `InvalidOperationException` ("Each
+parameter in the deserialization constructor ... must bind to an object property"). The constructor takes
+`Measurement<AngularUnit>` clicks while the properties are `Measurement<AngularUnit>?`, and System.Text.Json
+binds by name **and** type. Verified on the published 1.1.13 package; every other data class round-trips.
+
+**Fix:** the attribute is removed, so JSON goes through the default constructor and the setters; the public
+constructor is unchanged. Test: `TurretScaleTest.Rifle_JsonRoundTrip`.
+
 ### 1. `MilDotReticle` declares BDC points only below the centre (found 2026-11-04, fixed 2026-12-14, ships in 1.1.14 — not yet published)
 
 **Issue:** https://github.com/gehtsoft-usa/BallisticCalculator1/issues/50

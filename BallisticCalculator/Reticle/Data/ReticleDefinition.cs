@@ -65,6 +65,16 @@ namespace BallisticCalculator.Reticle.Data
         public Measurement<DistanceUnit>? ZeroDistance { get; set; }
 
         /// <summary>
+        /// The vertical offset of the zero impact point from the aim point
+        ///
+        /// Positive values are up, negative values are down, the same as [c]ZeroingParameters.VerticalOffset[/c].
+        /// For example, a sight zeroed at 6 o'clock hits above the aim point. The value is optional and is null
+        /// when it is not set.
+        /// </summary>
+        [BXmlProperty(Name = "vertical-offset", Optional = true)]
+        public Measurement<DistanceUnit>? VerticalOffset { get; set; }
+
+        /// <summary>
         /// The ammunition the reticle is zeroed with
         ///
         /// The value is optional and is null when it is not set.
@@ -108,6 +118,7 @@ namespace BallisticCalculator.Reticle.Data
                 Description = this.Description,
                 SightHeight = this.SightHeight,
                 ZeroDistance = this.ZeroDistance,
+                VerticalOffset = this.VerticalOffset,
                 Ammunition = this.Ammunition == null ? null : new Ammunition(this.Ammunition.Weight, this.Ammunition.BallisticCoefficient,
                                                                              this.Ammunition.MuzzleVelocity, this.Ammunition.BulletDiameter,
                                                                              this.Ammunition.BulletLength)

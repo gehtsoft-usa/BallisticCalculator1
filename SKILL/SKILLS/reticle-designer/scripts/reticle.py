@@ -150,6 +150,7 @@ SCHEMA: Dict[str, Dict[str, Tuple[str, bool]]] = {
         # optional zeroing data: informational, distances (not angles), so not checked as mil
         "description": ("S", False),
         "sight-height": ("S", False), "zero-distance": ("S", False),
+        "vertical-offset": ("S", False),
     },
     "reticle-line": {
         "start-x": ("M", True), "start-y": ("M", True),

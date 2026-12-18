@@ -1,4 +1,4 @@
-using BallisticCalculator.Reticle.Data;
+﻿using BallisticCalculator.Reticle.Data;
 using BallisticCalculator.Test.Data.Serialization;
 using AwesomeAssertions;
 using Gehtsoft.Measurements;
@@ -25,6 +25,7 @@ namespace BallisticCalculator.Test.Reticle
             reticle.Description = "PSO-1 style rangefinding grid";
             reticle.SightHeight = DistanceUnit.Centimeter.New(5.5);
             reticle.ZeroDistance = DistanceUnit.Meter.New(100);
+            reticle.VerticalOffset = DistanceUnit.Centimeter.New(10);
             reticle.Ammunition = new Ammunition(WeightUnit.Gram.New(9.8),
                                                 new BallisticCoefficient(0.187, DragTableId.G7),
                                                 VelocityUnit.MetersPerSecond.New(830),
@@ -41,6 +42,7 @@ namespace BallisticCalculator.Test.Reticle
             reticle.Description.Should().BeNull();
             reticle.SightHeight.Should().BeNull();
             reticle.ZeroDistance.Should().BeNull();
+            reticle.VerticalOffset.Should().BeNull();
             reticle.Ammunition.Should().BeNull();
             reticle.Rifling.Should().BeNull();
         }
@@ -54,6 +56,7 @@ namespace BallisticCalculator.Test.Reticle
             xml.GetAttribute("description").Should().Be("PSO-1 style rangefinding grid");
             xml.GetAttribute("sight-height").Should().NotBeEmpty();
             xml.GetAttribute("zero-distance").Should().NotBeEmpty();
+            xml.GetAttribute("vertical-offset").Should().NotBeEmpty();
             xml["ammunition"].Should().NotBeNull();
             xml["rifling"].Should().NotBeNull();
 
@@ -62,6 +65,7 @@ namespace BallisticCalculator.Test.Reticle
             reticle.Description.Should().Be("PSO-1 style rangefinding grid");
             reticle.SightHeight.Should().Be(DistanceUnit.Centimeter.New(5.5));
             reticle.ZeroDistance.Should().Be(DistanceUnit.Meter.New(100));
+            reticle.VerticalOffset.Should().Be(DistanceUnit.Centimeter.New(10));
 
             reticle.Ammunition.Should().NotBeNull();
             reticle.Ammunition.Weight.Should().Be(WeightUnit.Gram.New(9.8));
@@ -85,6 +89,7 @@ namespace BallisticCalculator.Test.Reticle
             xml.HasAttribute("description").Should().BeFalse();
             xml.HasAttribute("sight-height").Should().BeFalse();
             xml.HasAttribute("zero-distance").Should().BeFalse();
+            xml.HasAttribute("vertical-offset").Should().BeFalse();
             xml["ammunition"].Should().BeNull();
             xml["rifling"].Should().BeNull();
 
@@ -92,6 +97,7 @@ namespace BallisticCalculator.Test.Reticle
             reticle.Description.Should().BeNull();
             reticle.SightHeight.Should().BeNull();
             reticle.ZeroDistance.Should().BeNull();
+            reticle.VerticalOffset.Should().BeNull();
             reticle.Ammunition.Should().BeNull();
             reticle.Rifling.Should().BeNull();
         }
@@ -102,7 +108,7 @@ namespace BallisticCalculator.Test.Reticle
             // the form documented in the reticle-designer skill (references/file-format.md)
             const string text =
                 "<reticle name=\"T\" size-x=\"12mrad\" size-y=\"12mrad\" zero-x=\"6mrad\" zero-y=\"6mrad\" " +
-                "         description=\"d\" sight-height=\"5.5cm\" zero-distance=\"100m\">" +
+                "         description=\"d\" sight-height=\"5.5cm\" zero-distance=\"100m\" vertical-offset=\"-2in\">" +
                 "  <ammunition bullet-weight=\"9.8g\" ballistic-coefficient=\"0.187G7\" muzzle-velocity=\"830m/s\" " +
                 "              bullet-diameter=\"7.92mm\" bullet-length=\"35.3mm\" />" +
                 "  <rifling rifling-step=\"240mm\" direction=\"Right\" />" +
@@ -116,6 +122,7 @@ namespace BallisticCalculator.Test.Reticle
             reticle.Description.Should().Be("d");
             reticle.SightHeight.Should().Be(DistanceUnit.Centimeter.New(5.5));
             reticle.ZeroDistance.Should().Be(DistanceUnit.Meter.New(100));
+            reticle.VerticalOffset.Should().Be(DistanceUnit.Inch.New(-2));
             reticle.Ammunition.Weight.Should().Be(WeightUnit.Gram.New(9.8));
             reticle.Ammunition.BallisticCoefficient.Should().Be(new BallisticCoefficient(0.187, DragTableId.G7));
             reticle.Ammunition.MuzzleVelocity.Should().Be(VelocityUnit.MetersPerSecond.New(830));
@@ -141,6 +148,7 @@ namespace BallisticCalculator.Test.Reticle
             reticle.Description.Should().BeNull();
             reticle.SightHeight.Should().BeNull();
             reticle.Ammunition.Should().BeNull();
+            reticle.VerticalOffset.Should().BeNull();
         }
 
         [Fact]
@@ -154,6 +162,7 @@ namespace BallisticCalculator.Test.Reticle
             copy.Description.Should().Be(original.Description);
             copy.SightHeight.Should().Be(original.SightHeight);
             copy.ZeroDistance.Should().Be(original.ZeroDistance);
+            copy.VerticalOffset.Should().Be(original.VerticalOffset);
 
             copy.Ammunition.Should().NotBeSameAs(original.Ammunition);
             copy.Ammunition.Should().BeEquivalentTo(original.Ammunition);
@@ -169,6 +178,7 @@ namespace BallisticCalculator.Test.Reticle
             copy.Description.Should().BeNull();
             copy.SightHeight.Should().BeNull();
             copy.ZeroDistance.Should().BeNull();
+            copy.VerticalOffset.Should().BeNull();
             copy.Ammunition.Should().BeNull();
             copy.Rifling.Should().BeNull();
         }

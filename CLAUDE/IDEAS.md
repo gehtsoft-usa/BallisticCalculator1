@@ -1,5 +1,5 @@
 1) Reticle — DONE 2026-12-17 (1.1.14): ReticleDefinition.Description, SightHeight, ZeroDistance,
-   Ammunition, Rifling — all optional, null when absent.
+   VerticalOffset, Ammunition, Rifling — all optional, null when absent.
 
 2) Hit probability
 
@@ -7,5 +7,9 @@ make an option to have absolute deviation for the wind and distance instead of %
 in no-wind situation)
 
 3) Custom turrets, e.g. for PSO-1 where 1-10 means 100-1000m
+   — DONE 2026-12-17 (1.1.14): Sight.VerticalScale/HorizontalScale (TurretScale: marks = name + angle,
+   ZeroMark = mark at zeroing), summed with the regular clicks; no interpolation between marks.
 
 4) For open sight that sighted on 6-o-clock. not in center: we need also v-offset space
+   — ALREADY THERE: ZeroingParameters.VerticalOffset (+ up) is used by CalculateZeroParameters;
+   recorded on reticles too as ReticleDefinition.VerticalOffset (1.1.14).
