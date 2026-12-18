@@ -106,8 +106,11 @@ var parameters = new HitProbabilityParameters
     GroupSize = new Measurement<AngularUnit>(4, AngularUnit.MOA),       // per-axis sigma (best <=10-shot group)
     HorizontalPositionMultiplier = 1,   // 1 = supported; prone ~2, kneeling ~4, standing ~5
     VerticalPositionMultiplier   = 1,   // 1 = supported; prone ~2, kneeling ~3, standing ~4
-    DistanceErrorPercent = 10,          // range estimation SD, %
-    WindErrorPercent = 10,              // wind estimation SD, %
+    DistanceErrorPercent = 10,          // range estimation SD, % (used while DistanceErrorMode = Percent)
+    WindErrorPercent = 10,              // wind estimation SD, % (used while WindErrorMode = Percent)
+    // Or absolute errors, chosen by the switch (not by which value is filled):
+    // DistanceErrorMode = HitProbabilityErrorMode.Absolute, DistanceError = new Measurement<DistanceUnit>(25, DistanceUnit.Yard),
+    // WindErrorMode = HitProbabilityErrorMode.Absolute,     WindError = new Measurement<VelocityUnit>(2, VelocityUnit.MilesPerHour),
     Shots = 1000,                       // default 1000
     Seed = 20250723,                    // optional, for a reproducible cloud
 };
@@ -120,6 +123,12 @@ HitProbabilityResult r = HitProbability.Estimate(calc, ammo, atmosphere, rifle, 
 - `GroupSize` is the per-axis standard deviation, taken directly from a best group of up to ~10 shots
   from a fully supported position (about 4 MOA ordinary, 1 MOA precision). The extreme spread of a large
   group is ~4× this. Shooting position widens it per axis via the two position multipliers (default 1).
+- Distance and wind errors each have a switch, `DistanceErrorMode` / `WindErrorMode`
+  (`HitProbabilityErrorMode.Percent` default | `Absolute`). The switch alone decides which value is used;
+  the other mode's value is ignored and not validated. Percent wind error scales the true wind's drift, so
+  it is **zero in calm air**; the absolute `WindError` is a one-sigma full-value crosswind over the whole
+  path whatever the true wind is (one extra trajectory run), so it scatters even with no wind or a pure
+  head/tail wind. Absolute `DistanceError` is a one-sigma range error in distance units.
 - A hit is scored inside a circular zone of diameter `TargetSize`. The `ShotsForNN` values come from the
   single-shot `p` as the smallest `n` with `1 - (1-p)^n` at least the confidence.
 

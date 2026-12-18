@@ -5,6 +5,10 @@
 
 make an option to have absolute deviation for the wind and distance instead of %% (important to have error
 in no-wind situation)
+   — DONE 2026-12-18 (1.1.14): HitProbabilityParameters.DistanceErrorMode / WindErrorMode
+   (HitProbabilityErrorMode.Percent default | Absolute) select DistanceErrorPercent vs DistanceError and
+   WindErrorPercent vs WindError; the switch decides, not which value is filled. Absolute wind error is a
+   one-sigma full-value crosswind (one extra trajectory run), so it scatters in calm air too.
 
 3) Custom turrets, e.g. for PSO-1 where 1-10 means 100-1000m
    — DONE 2026-12-17 (1.1.14): Sight.VerticalScale/HorizontalScale (TurretScale: marks = name + angle,

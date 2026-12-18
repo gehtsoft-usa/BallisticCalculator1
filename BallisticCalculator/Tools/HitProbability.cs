@@ -6,6 +6,22 @@ using Gehtsoft.Measurements;
 namespace BallisticCalculator.Tools
 {
     /// <summary>
+    /// How an estimation error in [clink=BallisticCalculator.Tools.HitProbabilityParameters]HitProbabilityParameters[/clink] is given.
+    /// </summary>
+    public enum HitProbabilityErrorMode
+    {
+        /// <summary>
+        /// The error is a one-standard-deviation percent of the estimated value (the default).
+        /// </summary>
+        Percent = 0,
+
+        /// <summary>
+        /// The error is a one-standard-deviation absolute value in units of the estimated quantity.
+        /// </summary>
+        Absolute = 1,
+    }
+
+    /// <summary>
     /// The error inputs for a [clink=BallisticCalculator.Tools.HitProbability]HitProbability[/clink] estimate.
     /// </summary>
     public sealed class HitProbabilityParameters
@@ -42,14 +58,43 @@ namespace BallisticCalculator.Tools
         public double VerticalPositionMultiplier { get; set; } = 1;
 
         /// <summary>
-        /// The distance estimation error, as a one-standard-deviation percent of the range.
+        /// <para>Selects which distance estimation error is used: [c]DistanceErrorPercent[/c] or [c]DistanceError[/c].</para>
+        /// <para>The default is [c]Percent[/c]. The value of the other mode is ignored, whatever it holds.</para>
+        /// </summary>
+        public HitProbabilityErrorMode DistanceErrorMode { get; set; } = HitProbabilityErrorMode.Percent;
+
+        /// <summary>
+        /// <para>The distance estimation error, as a one-standard-deviation percent of the range.</para>
+        /// <para>Used only when [c]DistanceErrorMode[/c] is [c]Percent[/c].</para>
         /// </summary>
         public double DistanceErrorPercent { get; set; }
 
         /// <summary>
-        /// The wind estimation error, as a one-standard-deviation percent of the wind speed.
+        /// <para>The distance estimation error, as a one-standard-deviation absolute distance.</para>
+        /// <para>Used only when [c]DistanceErrorMode[/c] is [c]Absolute[/c].</para>
+        /// </summary>
+        public Measurement<DistanceUnit> DistanceError { get; set; } = Measurement<DistanceUnit>.ZERO;
+
+        /// <summary>
+        /// <para>Selects which wind estimation error is used: [c]WindErrorPercent[/c] or [c]WindError[/c].</para>
+        /// <para>The default is [c]Percent[/c]. The value of the other mode is ignored, whatever it holds.</para>
+        /// </summary>
+        public HitProbabilityErrorMode WindErrorMode { get; set; } = HitProbabilityErrorMode.Percent;
+
+        /// <summary>
+        /// <para>The wind estimation error, as a one-standard-deviation percent of the wind's effect.</para>
+        /// <para>Used only when [c]WindErrorMode[/c] is [c]Percent[/c]. It scales the wind drift, so it gives
+        /// no error at all when there is no wind; use [c]WindError[/c] for that case.</para>
         /// </summary>
         public double WindErrorPercent { get; set; }
+
+        /// <summary>
+        /// <para>The wind estimation error, as a one-standard-deviation absolute crosswind speed.</para>
+        /// <para>Used only when [c]WindErrorMode[/c] is [c]Absolute[/c]. The error is applied as a full-value
+        /// crosswind over the whole path whatever the true wind is, so it scatters the shots horizontally even
+        /// with no wind or a pure head or tail wind.</para>
+        /// </summary>
+        public Measurement<VelocityUnit> WindError { get; set; } = Measurement<VelocityUnit>.ZERO;
 
         /// <summary>
         /// The number of shots to simulate; the default is 1000.
@@ -175,16 +220,23 @@ namespace BallisticCalculator.Tools
                 throw new ArgumentOutOfRangeException(nameof(parameters), "The target size must be positive.");
             if (parameters.Shots < 1)
                 throw new ArgumentOutOfRangeException(nameof(parameters), "The number of shots must be at least one.");
-            if (parameters.MuzzleVelocityDeviationPercent < 0 || parameters.DistanceErrorPercent < 0 || parameters.WindErrorPercent < 0)
-                throw new ArgumentOutOfRangeException(nameof(parameters), "Error percentages must not be negative.");
+            bool absoluteDistance = parameters.DistanceErrorMode == HitProbabilityErrorMode.Absolute;
+            bool absoluteWind = parameters.WindErrorMode == HitProbabilityErrorMode.Absolute;
+            double distanceErrorM = absoluteDistance ? parameters.DistanceError.In(DistanceUnit.Meter) : 0;
+            double windError = absoluteWind ? parameters.WindError.Value : 0;
+            if (parameters.MuzzleVelocityDeviationPercent < 0 ||
+                (absoluteDistance ? distanceErrorM < 0 : parameters.DistanceErrorPercent < 0) ||
+                (absoluteWind ? windError < 0 : parameters.WindErrorPercent < 0))
+                throw new ArgumentOutOfRangeException(nameof(parameters), "Errors must not be negative.");
             if (parameters.HorizontalPositionMultiplier <= 0 || parameters.VerticalPositionMultiplier <= 0)
                 throw new ArgumentOutOfRangeException(nameof(parameters), "Position multipliers must be positive.");
 
             double sigMv = parameters.MuzzleVelocityDeviationPercent / 100.0;
-            double sigRange = parameters.DistanceErrorPercent / 100.0;
-            double sigWind = parameters.WindErrorPercent / 100.0;
-
             double range = shot.MaximumDistance.In(DistanceUnit.Meter);
+            // Range estimate SD as a fraction of the range (absolute mode converts the distance).
+            double sigRange = absoluteDistance ? distanceErrorM / range : parameters.DistanceErrorPercent / 100.0;
+            double sigWind = absoluteWind ? 0 : parameters.WindErrorPercent / 100.0;
+
             // Curves must extend past the target so an over-estimated range still interpolates.
             double curveMaxYd = shot.MaximumDistance.In(DistanceUnit.Yard) * (1 + 5 * sigRange) + 1;
             var curveShot = CloneShot(shot,
@@ -198,6 +250,20 @@ namespace BallisticCalculator.Tools
             var rW = Ranges(withWind); var dropW = Values(withWind, p => p.Drop); var windW = Values(withWind, p => p.Windage);
             var rNW = Ranges(noWind); var windNW = Values(noWind, p => p.Windage);
             var rMv = Ranges(mvShifted); var dropMv = Values(mvShifted, p => p.Drop); var windMv = Values(mvShifted, p => p.Windage);
+
+            // Absolute wind error: the drift of a one-sigma full-value crosswind alone, so the error does not
+            // vanish when the true wind is calm or along the line of fire.
+            double[] rSig = null, driftSig = null;
+            if (absoluteWind && windError > 0)
+            {
+                var sigmaWind = new[] { new Wind(parameters.WindError, new Measurement<AngularUnit>(90, AngularUnit.Degree)) };
+                var sigmaShifted = calculator.Calculate(ammunition, rifle, atmosphere, curveShot, sigmaWind, dragTable);
+                rSig = Ranges(sigmaShifted);
+                var windSig = Values(sigmaShifted, p => p.Windage);
+                driftSig = new double[rSig.Length];
+                for (int j = 0; j < rSig.Length; j++)
+                    driftSig[j] = windSig[j] - Interp(rNW, windNW, rSig[j]);
+            }
 
             // Values at the (fixed) target range.
             double dropAtR = Interp(rW, dropW, range);
@@ -233,7 +299,9 @@ namespace BallisticCalculator.Tools
                 double windActual = windAtR + mvWind * mvScale;
                 double noWindEst = Interp(rNW, windNW, rEst);
                 double driftEst = Interp(rW, windW, rEst) - noWindEst;                 // wind-induced part at rEst
-                double windDial = (noWindEst + driftEst * (1 + sigWind * eWind)) * (range / rEst);
+                double windDial = rSig != null
+                    ? (noWindEst + driftEst + Interp(rSig, driftSig, rEst) * eWind) * (range / rEst)
+                    : (noWindEst + driftEst * (1 + sigWind * eWind)) * (range / rEst);
                 double missH = windActual - windDial + groupSdHorizontal * gx;
 
                 shots[i] = new ShotImpact(

@@ -152,5 +152,112 @@ namespace BallisticCalculator.Test.Tools
             ((Action)(() => HitProbability.Estimate(cal, ammo, atmo, rifle, shot, wind, badPosition)))
                 .Should().Throw<ArgumentOutOfRangeException>();
         }
+
+        private static double Sd(System.Collections.Generic.IEnumerable<double> values)
+        {
+            var a = values.ToArray();
+            double mean = a.Average();
+            return Math.Sqrt(a.Sum(v => (v - mean) * (v - mean)) / (a.Length - 1));
+        }
+
+        private static HitProbabilityParameters AbsoluteWind(HitProbabilityParameters p, double mph)
+        {
+            p.WindErrorMode = HitProbabilityErrorMode.Absolute;
+            p.WindError = new Measurement<VelocityUnit>(mph, VelocityUnit.MilesPerHour);
+            return p;
+        }
+
+        private static HitProbabilityParameters AbsoluteDistance(HitProbabilityParameters p, double yards)
+        {
+            p.DistanceErrorMode = HitProbabilityErrorMode.Absolute;
+            p.DistanceError = new Measurement<DistanceUnit>(yards, DistanceUnit.Yard);
+            return p;
+        }
+
+        [Fact]
+        public void AbsoluteWindError_ScattersWithNoWind()
+        {
+            var (cal, ammo, atmo, rifle, shot, _) = Setup();
+
+            // Percent of a calm wind is nothing: no horizontal scatter at all.
+            var pct = HitProbability.Estimate(cal, ammo, atmo, rifle, shot, null, Params(10, 0, 0, 0, 20));
+            pct.Shots.Should().OnlyContain(s => Math.Abs(s.Horizontal.In(DistanceUnit.Inch)) < 1e-6);
+
+            // A 2 mph absolute error scatters as a 2 mph crosswind drifts at the target.
+            var abs = HitProbability.Estimate(cal, ammo, atmo, rifle, shot, null, AbsoluteWind(Params(10, 0, 0, 0, 0), 2));
+            var calm = cal.Calculate(ammo, rifle, atmo, shot, null);
+            var cross = cal.Calculate(ammo, rifle, atmo, shot,
+                new[] { new Wind(new Measurement<VelocityUnit>(2, VelocityUnit.MilesPerHour), new Measurement<AngularUnit>(90, AngularUnit.Degree)) });
+            double expected = Math.Abs(cross.Last(p => p != null).Windage.In(DistanceUnit.Inch) - calm.Last(p => p != null).Windage.In(DistanceUnit.Inch));
+
+            expected.Should().BeGreaterThan(1);
+            Sd(abs.Shots.Select(s => s.Horizontal.In(DistanceUnit.Inch))).Should().BeApproximately(expected, expected * 0.07);
+            abs.Shots.Should().OnlyContain(s => Math.Abs(s.Vertical.In(DistanceUnit.Inch)) < 1e-6);
+        }
+
+        [Fact]
+        public void AbsoluteWindError_MatchesEquivalentPercent()
+        {
+            var (cal, ammo, atmo, rifle, shot, wind) = Setup();   // 10 mph full crosswind: 2 mph is 20%
+            var pct = HitProbability.Estimate(cal, ammo, atmo, rifle, shot, wind, Params(10, 0, 0, 0, 20));
+            var abs = HitProbability.Estimate(cal, ammo, atmo, rifle, shot, wind, AbsoluteWind(Params(10, 0, 0, 0, 0), 2));
+
+            double sdPct = Sd(pct.Shots.Select(s => s.Horizontal.In(DistanceUnit.Inch)));
+            double sdAbs = Sd(abs.Shots.Select(s => s.Horizontal.In(DistanceUnit.Inch)));
+            sdAbs.Should().BeApproximately(sdPct, sdPct * 0.03);
+        }
+
+        [Fact]
+        public void AbsoluteDistanceError_MatchesEquivalentPercent()
+        {
+            var (cal, ammo, atmo, rifle, shot, wind) = Setup();   // 500 yd: 25 yd is 5%
+            var pct = HitProbability.Estimate(cal, ammo, atmo, rifle, shot, wind, Params(10, 0, 0, 5, 0));
+            var abs = HitProbability.Estimate(cal, ammo, atmo, rifle, shot, wind, AbsoluteDistance(Params(10, 0, 0, 0, 0), 25));
+
+            abs.HitProbability.Should().BeApproximately(pct.HitProbability, 1e-9);
+            for (int i = 0; i < pct.Shots.Count; i++)
+                abs.Shots[i].Vertical.In(DistanceUnit.Inch).Should().BeApproximately(pct.Shots[i].Vertical.In(DistanceUnit.Inch), 1e-6);
+        }
+
+        [Fact]
+        public void ErrorMode_SwitchSelectsTheValue_NotWhatIsFilled()
+        {
+            var (cal, ammo, atmo, rifle, shot, wind) = Setup();
+            var baseline = HitProbability.Estimate(cal, ammo, atmo, rifle, shot, wind, Params(10, 1, 1, 5, 20));
+
+            // Percent mode with absolute values filled in: they are ignored.
+            var pctFilled = Params(10, 1, 1, 5, 20);
+            pctFilled.DistanceError = new Measurement<DistanceUnit>(100, DistanceUnit.Yard);
+            pctFilled.WindError = new Measurement<VelocityUnit>(8, VelocityUnit.MilesPerHour);
+            var a = HitProbability.Estimate(cal, ammo, atmo, rifle, shot, wind, pctFilled);
+            a.Shots.Should().Equal(baseline.Shots);
+
+            // Absolute mode with percentages filled in: they are ignored.
+            var absClean = AbsoluteDistance(AbsoluteWind(Params(10, 1, 1, 0, 0), 2), 25);
+            var absFilled = AbsoluteDistance(AbsoluteWind(Params(10, 1, 1, 50, 90), 2), 25);
+            var b = HitProbability.Estimate(cal, ammo, atmo, rifle, shot, wind, absClean);
+            var c = HitProbability.Estimate(cal, ammo, atmo, rifle, shot, wind, absFilled);
+            c.Shots.Should().Equal(b.Shots);
+        }
+
+        [Fact]
+        public void ErrorMode_ValidatesOnlyTheActiveValue()
+        {
+            var (cal, ammo, atmo, rifle, shot, wind) = Setup();
+
+            ((Action)(() => HitProbability.Estimate(cal, ammo, atmo, rifle, shot, wind, AbsoluteWind(Params(10, 1, 1, 5, 0), -1))))
+                .Should().Throw<ArgumentOutOfRangeException>();
+            ((Action)(() => HitProbability.Estimate(cal, ammo, atmo, rifle, shot, wind, AbsoluteDistance(Params(10, 1, 1, 0, 20), -10))))
+                .Should().Throw<ArgumentOutOfRangeException>();
+
+            // A negative value in the inactive mode is not looked at.
+            ((Action)(() => HitProbability.Estimate(cal, ammo, atmo, rifle, shot, wind, AbsoluteWind(Params(10, 1, 1, 5, -20), 2))))
+                .Should().NotThrow();
+            var pctWithBadAbsolute = Params(10, 1, 1, 5, 20);
+            pctWithBadAbsolute.DistanceError = new Measurement<DistanceUnit>(-10, DistanceUnit.Yard);
+            pctWithBadAbsolute.WindError = new Measurement<VelocityUnit>(-2, VelocityUnit.MilesPerHour);
+            ((Action)(() => HitProbability.Estimate(cal, ammo, atmo, rifle, shot, wind, pctWithBadAbsolute)))
+                .Should().NotThrow();
+        }
     }
 }
