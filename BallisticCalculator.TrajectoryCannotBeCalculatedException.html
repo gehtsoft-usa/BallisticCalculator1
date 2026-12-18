@@ -1,0 +1,89 @@
+﻿<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>TrajectoryCannotBeCalculatedException</title><link rel="stylesheet" href="highlighter/default.css">
+<link rel="stylesheet" href="res/styles.css">
+<link rel="stylesheet" href="res/dripicons.css"><!-- prolog-header -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+<script>
+  MathJax.Hub.Config({
+    tex2jax: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      // Nothing inside code is ever math: backticked identifiers, units and stray dollar
+      // signs stay literal.
+      skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    },
+    'HTML-CSS': { linebreaks: { automatic: true } },
+    CommonHTML: { linebreaks: { automatic: true } }
+  });
+</script>
+
+</head><body><script type="text/javascript" src="settings.js"></script><script type="text/javascript" src="res/page-scripts.js"></script><script type="text/javascript">
+    loadStarted();
+</script><h1><code>class <b>TrajectoryCannotBeCalculatedException</b></code></h1>
+<p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Parents</b></td>
+  </tr>
+  <tr>
+    <td class="tmain" width="30" style="border-right: none;"></td>
+    <td class="tmain" style="border-left: none;">
+      <p><code>InvalidOperationException</code></p>
+    </td>
+  </tr>
+</table>
+<h2>Brief</h2>
+<p>The exception which indicates that the trajectory cannot be calculated for the specified parameters.</p>
+<h2>Details</h2><p>The exception is thrown by
+<a href="BallisticCalculator.TrajectoryCalculator.Calculate.LP7.html"><code>Calculate</code></a> when the numerical
+integration cannot advance the projectile downrange: an integration step leaves the projectile
+where it was or moves it backwards, or the projectile velocity is no longer a finite number.
+Both conditions mean that the parameters are degenerate rather than merely extreme, the most
+common causes being a ballistic coefficient of zero and a drag table with unusable drag
+coefficients.</p>
+<p>The class is derived from <code class="ctag">InvalidOperationException</code>, so the code which catches the
+base class keeps working.</p><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Static Public Fields</b></td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="BallisticCalculator.TrajectoryCannotBeCalculatedException.DefaultMessage.TL9.html">DefaultMessage</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>The message used when no explicit message is specified.</p>
+    </td>
+  </tr>
+</table><p></p>
+<table class="tmain" width="100%">
+  <tr>
+    <td colspan="2" class="thdr"><b>Public Constructors</b></td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="BallisticCalculator.TrajectoryCannotBeCalculatedException..ctor.zf5.html">TrajectoryCannotBeCalculatedException</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Constructor with the default message.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="BallisticCalculator.TrajectoryCannotBeCalculatedException..ctor.649.html">TrajectoryCannotBeCalculatedException</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Constructor with the specified message.</p>
+    </td>
+  </tr>
+  <tr>
+    <td class="tmain">
+      <p><a href="BallisticCalculator.TrajectoryCannotBeCalculatedException..ctor.5eG.html">TrajectoryCannotBeCalculatedException</a></p>
+    </td>
+    <td class="tmain" width="69%">
+      <p>Constructor with the specified message and the inner exception.</p>
+    </td>
+  </tr>
+</table><p>
+  <center><a href="BallisticCalculator.html">back</a></center>
+</p><script language="javascript" type="text/javascript">syncList();</script></body></html>

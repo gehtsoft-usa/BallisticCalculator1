@@ -1,0 +1,136 @@
+/* Name search of the web content pane, see res/search.js */
+
+.search {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 6px 4px 4px 4px;
+    background-color: inherit;
+    font-family: Verdana, "Trebuchet MS", Arial, sans-serif;
+    font-size: 13px;
+}
+
+.search[hidden] {
+    display: none;
+}
+
+/* visually hidden, still the accessible name of the input */
+.search-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.search-input {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 5px 8px;
+    font: inherit;
+    color: #24292e;
+    background-color: #ffffff;
+    border: 1px solid #8c959f;
+    border-radius: 6px;
+}
+
+.search-input:focus-visible {
+    outline: 2px solid #0969da;
+    outline-offset: 1px;
+}
+
+.search-status {
+    margin: 4px 2px 0 2px;
+    font-size: 11px;
+    color: #57606a;
+}
+
+.search-status:empty {
+    display: none;
+}
+
+.search-results {
+    margin: 4px 0 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.search-results li {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 13px;
+}
+
+.search-results a {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 6px;
+    padding: 4px 6px;
+    color: #24292e;
+    font-size: 13px;
+    line-height: 1.35;
+    text-decoration: none;
+    border-radius: 4px;
+}
+
+.search-results a:hover,
+.search-results a:focus-visible {
+    background-color: #dbe9f9;
+}
+
+.search-results a:focus-visible {
+    outline: 2px solid #0969da;
+    outline-offset: -2px;
+}
+
+.search-head {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.search-name {
+    color: #0068be;
+    font-weight: bold;
+}
+
+.search-name mark {
+    color: inherit;
+    background-color: #fff3a3;
+}
+
+.search-detail {
+    color: #57606a;
+    font-family: SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace;
+    font-size: 12px;
+}
+
+.search-kind {
+    align-self: start;
+    padding: 0 5px;
+    font-size: 11px;
+    line-height: 16px;
+    color: #57606a;
+    border: 1px solid #d0d7de;
+    border-radius: 8px;
+}
+
+.search-info {
+    grid-column: 1 / -1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 11px;
+    color: #57606a;
+}
+
+/* the content tree is hidden while the results are shown */
+body.searching > #hhc_tree,
+body.searching > ul.hhc {
+    display: none;
+}
